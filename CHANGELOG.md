@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `analyze --whole-app` reads a `composer.json` `bin` written as a string (`"bin": "bin/demo"`)
+  as one CLI entry point, as it does the array form; the app used to be planned as a library
+  (#942, #964 by @AyhamJo7).
 - `bench` prints no overall speed and no "0 of 0 functions" when no function can be compared yet
   (#946, #957 by @m3lonxd).
 - `bridge`, `profile` and `go` say `no folder /nope` for a folder that does not exist, as
