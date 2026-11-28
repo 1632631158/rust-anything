@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Tamil (`ta`) translation: `docs/README_TA.md`, localized how-it-works graphics
+  (`docs/assets/how-it-works/ta-dark.svg`, `docs/assets/how-it-works/ta-light.svg`),
+  `docs/translations.md` entry, and full website locale (`website/lib/locales.ts`,
+  `website/lib/messages/ta.json`, `website/pages/ta/` with all 47 docs pages, and
+  `search-index.ta.json`) (#962 by @abiramcodes).
+- Website landing command pills keep their color and single-line layout across translated
+  locales (`website/components/landing/Home.tsx`, `website/components/landing/landing.css`), and
+  `website/lib/messages/en.ts` adds the missing `/docs/concepts/go` and `/docs/concepts/switch`
+  sidebar labels.
+- `docs/faq.md` reflects tested Swift unit support (`analyze`, `bridge`, `record`, `build`,
+  `diff`, `gate` over the C ABI module map on macOS arm64) consistent with `docs/STATUS.md`, and
+  `src/mcp.rs` and `docs/tools.md` wrap unquoted `<...>` path placeholders in code spans.
 - `analyze --whole-app` reads a `composer.json` `bin` written as a string (`"bin": "bin/demo"`)
   as one CLI entry point, as it does the array form; the app used to be planned as a library
   (#942, #964 by @AyhamJo7).
