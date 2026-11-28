@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `bridge`, `profile` and `go` say `no folder /nope` for a folder that does not exist, as
+  `analyze`, `log` and `rules` do, instead of `resolving /nope: No such file or directory (os
+  error 2)` (#948, #966 by @AyhamJo7).
 - Lines inside a `/* ... */` block comment no longer count as code when they do not start with
   `*` (a Go package doc, a license header), so `analyze`, `map` and `gate` report the size of a
   unit without them; code after the closing `*/` still counts (#941, #965 by @AyhamJo7).
