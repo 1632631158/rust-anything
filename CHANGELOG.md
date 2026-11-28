@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Lines inside a `/* ... */` block comment no longer count as code when they do not start with
+  `*` (a Go package doc, a license header), so `analyze`, `map` and `gate` report the size of a
+  unit without them; code after the closing `*/` still counts (#941, #965 by @AyhamJo7).
 - `diff`'s `N distinct differences in M cases` line counts every failing case, not only the 20 it
   prints (#945, #956 by @m3lonxd).
 - `profile` says `0%` (and `"repo_pct": 0.0`) when no time is spent in the repository's code,
