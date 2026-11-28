@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The MCP tools refuse a list argument (`keep`, `batch`, `command`, `node_args`, `only`, `crates`
+  and the others) that is not an array of strings, naming the key: a plain string or a number used
+  to be dropped, so `"keep": "add"` bridged with nothing kept (#936, #970 by @AyhamJo7).
 - `map` and `analyze --json` count the exports of a blocked or kept unit instead of showing 0
   for it, as `svelte.ts` in the `mini` fixture exports `compileComponent`; the unit keeps its
   status and stays out of `start_here` (#947, #968 by @AyhamJo7).
