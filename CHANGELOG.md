@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `map` and `analyze --json` count the exports of a blocked or kept unit instead of showing 0
+  for it, as `svelte.ts` in the `mini` fixture exports `compileComponent`; the unit keeps its
+  status and stays out of `start_here` (#947, #968 by @AyhamJo7).
 - `analyze --whole-app` reads a .csproj's `<OutputType>Exe</OutputType>` without regard to case
   and ignores one in an XML comment, as it does the web SDK: `exe` used to be planned as a
   library and a commented-out `Exe` as a CLI (#943, #967 by @AyhamJo7).
