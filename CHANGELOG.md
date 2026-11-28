@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `bench` prints no overall speed and no "0 of 0 functions" when no function can be compared yet
+  (#946, #957 by @m3lonxd).
 - `bridge`, `profile` and `go` say `no folder /nope` for a folder that does not exist, as
   `analyze`, `log` and `rules` do, instead of `resolving /nope: No such file or directory (os
   error 2)` (#948, #966 by @AyhamJo7).
