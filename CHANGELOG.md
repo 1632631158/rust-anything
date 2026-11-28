@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `profile` and `go` say `<path> is a file; `profile` takes the folder of the repository` when
+  they get a file, instead of spawning the workload in it and reporting `running node: ... Not a
+  directory` as if the interpreter were missing (#950, #985 by @AyhamJo7).
 - `profile` prints one sentence instead of an empty table and an empty "What to port" heading
   when nothing in the repository's code is hot (#961, #984 by @m3lonxd).
 - The MCP `go` tool refuses an `agent` or `function` that is not a string, and `record` and `diff`
