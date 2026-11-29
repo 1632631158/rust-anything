@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `gate`'s clippy detail starts at the first `error` block (or the first warning) and keeps up to
+  15 lines from there, so it shows what is wrong and where (`--> src/port.rs:10:4`) instead of
+  the build summary and manifest warnings clippy prints last (#978, #1006 by @AyhamJo7).
 - The generated Ruby shadow module (`<lib>_shadow.rb`) indents each `prepend` block with two
   spaces, not a mix of 15, 8, 6 and 4; the code is the same (#993, #1003 by @AyhamJo7).
 - `enable` says `<crate> was already on; nothing changed` when it writes no file, and `log` shows
