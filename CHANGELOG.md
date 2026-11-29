@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `analyze` words the dynamic regex and dynamic code risks for every language: the guidance, the
+  risk title and the note on a blocked unit no longer say "JS syntax", "keep this in JS" or
+  `new Function` for a Ruby, Python or PHP unit (#996, #1014 by @AyhamJo7).
 - `doctor`'s macOS fixes for `node`, `python3`, `java` and `javac` put the Homebrew formula on
   `PATH` (`node@24` and `openjdk@21` are keg-only, `python@3.13` links only `python3.13`), as the
   Ruby fix already did, so `doctor` finds the command after the fix (#982, #1013 by @AyhamJo7).
