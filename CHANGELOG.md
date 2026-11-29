@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `gate` gives the `size` and `fmt` advice once, in the `fix:` line: the `size` detail ends after
+  its explanation, and a failed `fmt` no longer prints a bare "run `cargo fmt`" above the
+  `cargo fmt --manifest-path ...` fix, which names the crate (#977, #1007 by @AyhamJo7).
 - `gate`'s clippy detail starts at the first `error` block (or the first warning) and keeps up to
   15 lines from there, so it shows what is wrong and where (`--> src/port.rs:10:4`) instead of
   the build summary and manifest warnings clippy prints last (#978, #1006 by @AyhamJo7).
