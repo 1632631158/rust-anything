@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A Ruby shadow written with `shadow --out` in another folder finds the built extension: its
+  `require_relative` now points at `<crate>/ruby/<lib>_native` from the shadow's own folder, where
+  it used to name the extension as if it sat next to the shadow and fail with a `LoadError`
+  (#992, #1005 by @AyhamJo7).
 - The mismatch reports of the generated Python shadow carry the keyword arguments of the call (a
   `kwargs` object, for functions, methods and constructors) when it had any, so a report names a
   call that can be replayed (#991, #1004 by @AyhamJo7).
