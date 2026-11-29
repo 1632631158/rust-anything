@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The card (`card.svg`) says `not switched by enable` for a unit that `enable` cannot switch (Go,
+  C, Ruby and the others), as `REPORT.md` does, instead of `switched off`, which read as if the
+  port could be turned on (#979, #1009 by @AyhamJo7).
 - `bridge` no longer adds an unused `serde` to the `Cargo.toml` of a napi crate: `serde` is added
   only when the crate has `src/js.rs` (a function takes or returns JSON, or the file is already
   there); the binary wire needs `serde_json` alone. A `Cargo.toml` that already lists `serde` keeps
