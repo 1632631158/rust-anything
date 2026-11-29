@@ -238,15 +238,19 @@ fn walk_rs(dir: &Path) -> Vec<PathBuf> {
     found
 }
 
-fn is_generated(path: &Path) -> bool {
-    path.file_name()
-        .is_some_and(|n| GENERATED.contains(&n.to_string_lossy().as_ref()))
+fn is_generated(crate_dir: &Path, path: &Path) -> bool {
+    let Ok(rel) = path.strip_prefix(crate_dir.join("src")) else {
+        return false;
+    };
+    let rel = rel.to_string_lossy().replace('\\', "/");
+    rel == "port/pinned.rs" || (!rel.contains('/') && GENERATED.contains(&rel.as_str()))
 }
 
-/// The port's own Rust files under `src/`: everything but the generated bindings.
+/// The port's own Rust files under `src/`: everything but the generated bindings at their
+/// exact generated locations.
 fn port_files(crate_dir: &Path) -> Vec<PathBuf> {
     let mut files = walk_rs(&crate_dir.join("src"));
-    files.retain(|p| !is_generated(p));
+    files.retain(|p| !is_generated(crate_dir, p));
     files
 }
 
@@ -875,7 +879,7 @@ pub fn literals_check(crate_dir: &Path, manifest: &Manifest) -> Option<Check> {
     let mut reads = Vec::new();
     let mut templates = 0usize;
     for file in source_rs(crate_dir) {
-        if is_generated(&file) {
+        if is_generated(crate_dir, &file) {
             continue;
         }
         let Ok(text) = std::fs::read_to_string(&file) else {
