@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The README `bridge` writes lists the ported classes under `## Classes`, and leaves out a heading
+  that has nothing under it (a unit with only a class had an empty `## Functions`)
+  (#983, #1012 by @AyhamJo7).
 - `record --inputs` refuses a class line whose `ctor` or `calls` is missing or not an array, or
   whose call lacks a `method` or `args`, with the path, the line and the expected shape, instead of
   recording the driver's `Cannot read properties of undefined` as if the original had thrown it
