@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The skill says `profile` does not run C, Kotlin, PHP, C#, PowerShell or Swift workloads, not
+  only C (#928, #1019 by @AyhamJo7).
 - The skill's step 4 and the Shadow row of `docs/how-it-works.md` say that PHP, C#, PowerShell and
   Swift have no shadow module, as `shadow` itself does (#927, #1018 by @AyhamJo7).
 - `analyze` calls the Ruby bridge `magnus` instead of `Fiddle (C ABI)`, which is what `bridge`
