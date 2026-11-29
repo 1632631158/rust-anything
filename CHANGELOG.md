@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `record --inputs` refuses a class line whose `ctor` or `calls` is missing or not an array, or
+  whose call lacks a `method` or `args`, with the path, the line and the expected shape, instead of
+  recording the driver's `Cannot read properties of undefined` as if the original had thrown it
+  (#980, #1010 by @AyhamJo7).
 - The card (`card.svg`) says `not switched by enable` for a unit that `enable` cannot switch (Go,
   C, Ruby and the others), as `REPORT.md` does, instead of `switched off`, which read as if the
   port could be turned on (#979, #1009 by @AyhamJo7).
