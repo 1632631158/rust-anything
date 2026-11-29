@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The generated Ruby shadow module (`<lib>_shadow.rb`) indents each `prepend` block with two
+  spaces, not a mix of 15, 8, 6 and 4; the code is the same (#993, #1003 by @AyhamJo7).
 - `enable` says `<crate> was already on; nothing changed` when it writes no file, and `log` shows
   `switched on (it was already on)` for that run, instead of `On: ...` and a second `switched on`
   that never happened (#994, #1002 by @AyhamJo7).
