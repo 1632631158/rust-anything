@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `setup` sets an agent up once when `--agent` names it twice (`--agent claude --agent claude`),
+  instead of naming it twice in the header and listing every file twice (#989, #999 by
+  @AyhamJo7).
 - The MCP `diff` tool refuses a `float_tolerance` outside 0 to below 1 before it builds or
   replays anything, with the words the CLI uses, instead of failing on the build check or
   replaying every case first (#935, #998 by @AyhamJo7).
