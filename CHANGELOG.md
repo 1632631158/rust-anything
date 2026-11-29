@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `record --inputs`, `app record --inputs` and `known-diffs.jsonl` skip a UTF-8 byte order mark at
+  the start of the file instead of failing with `expected value at line 1 column 1`
+  (#1022, #1023 by @AyhamJo7).
 - The FAQ's runtime table lists Swift 5.9+ (`swiftc`) and its error table has a Swift row: a
   port's `Err("Type: message")` is thrown as `<Crate>Error` with `typeName` and `message`
   (#930, #1021 by @AyhamJo7).
