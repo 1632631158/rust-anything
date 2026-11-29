@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `bridge` no longer adds an unused `serde` to the `Cargo.toml` of a napi crate: `serde` is added
+  only when the crate has `src/js.rs` (a function takes or returns JSON, or the file is already
+  there); the binary wire needs `serde_json` alone. A `Cargo.toml` that already lists `serde` keeps
+  it (#976, #1008 by @AyhamJo7).
 - `gate` gives the `size` and `fmt` advice once, in the `fix:` line: the `size` detail ends after
   its explanation, and a failed `fmt` no longer prints a bare "run `cargo fmt`" above the
   `cargo fmt --manifest-path ...` fix, which names the crate (#977, #1007 by @AyhamJo7).
