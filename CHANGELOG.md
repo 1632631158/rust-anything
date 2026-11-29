@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `analyze` looks types up by name when it checks whether a type reaches a function member,
+  instead of scanning every type in scope for every word: on a folder that imports thousands of
+  generated types it no longer spends most of its time there, with identical output
+  (#1028, #1029 by @AyhamJo7).
 - `bridge` refuses two exports that become the same Rust function (`fooBar` and `foo_bar`, `$id`
   and `_id`, `self` and `Self`), naming both and the way out (`--keep` one), instead of writing a
   crate that fails `cargo check` with `the name ... is defined multiple times`; the C ABI keeps
