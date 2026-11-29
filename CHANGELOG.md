@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `enable` says `<crate> was already on; nothing changed` when it writes no file, and `log` shows
+  `switched on (it was already on)` for that run, instead of `On: ...` and a second `switched on`
+  that never happened (#994, #1002 by @AyhamJo7).
 - `setup` says `rust-anything is already set up for <agents>` and does not ask for a restart when
   every file was already as it should be; the restart hint is printed only when a file was added
   or updated (#990, #1001 by @AyhamJo7).
