@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `bridge` refuses two exports that become the same Rust function (`fooBar` and `foo_bar`, `$id`
+  and `_id`, `self` and `Self`), naming both and the way out (`--keep` one), instead of writing a
+  crate that fails `cargo check` with `the name ... is defined multiple times`; the C ABI keeps
+  its C names and is not affected (#1024, #1025 by @AyhamJo7).
 - `record --inputs`, `app record --inputs` and `known-diffs.jsonl` skip a UTF-8 byte order mark at
   the start of the file instead of failing with `expected value at line 1 column 1`
   (#1022, #1023 by @AyhamJo7).
