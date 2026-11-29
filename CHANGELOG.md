@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `record --inputs` says that a function that stays in the original (kept with `bridge --keep` or
+  blocked by `bridge`) stays there, with its reason, and is not recorded, names the classes of a unit that has any instead of printing `(exports: )`, and
+  lists the ported classes when a `"class"` is misspelled (#981, #1011 by @AyhamJo7).
 - A Ruby shadow written with `shadow --out` in another folder finds the built extension: its
   `require_relative` now points at `<crate>/ruby/<lib>_native` from the shadow's own folder, where
   it used to name the extension as if it sat next to the shadow and fail with a `LoadError`

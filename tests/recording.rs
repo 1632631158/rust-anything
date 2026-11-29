@@ -606,6 +606,15 @@ fn record_inputs_rejects_missing_or_non_array_args() {
 }
 
 #[test]
+fn record_inputs_says_what_a_kept_function_or_a_class_only_unit_does_have() {
+    let dir =
+        std::env::temp_dir().join(format!("rust-anything-inputs-names-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    // A class `Counter`, no exports, and one function kept in the original (`bridge --keep`).
+}
+
+#[test]
 fn record_inputs_rejects_a_class_line_without_a_ctor_and_calls_of_the_right_shape() {
     let dir =
         std::env::temp_dir().join(format!("rust-anything-inputs-class-{}", std::process::id()));
@@ -620,6 +629,13 @@ fn record_inputs_rejects_a_class_line_without_a_ctor_and_calls_of_the_right_shap
         "crate_name": "counter-rs",
         "exports": [],
         "classes": [{
+            "name": "Counter", "file": "counter.ts", "line": 1,
+            "constructor": [], "methods": [], "blocker": null
+        }],
+        "js_only": [{ "name": "whisper", "file": "counter.ts", "line": 9, "reason": "uses locale" }]
+            }
+
+            #[test]
             "name": "Counter",
             "file": "counter.ts",
             "line": 1,
@@ -633,6 +649,10 @@ fn record_inputs_rejects_a_class_line_without_a_ctor_and_calls_of_the_right_shap
         manifest_json.to_string(),
     )
     .unwrap();
+    let refused = |n: usize, line: &str| {
+    }
+
+    #[test]
     // The driver reads `ctor` and `calls` as arrays: a line without them recorded "Cannot read
     // properties of undefined (reading 'map')" as if the original had thrown it.
     let ctor = "\"ctor\" must be an array of constructor arguments";
@@ -666,6 +686,30 @@ fn record_inputs_rejects_a_class_line_without_a_ctor_and_calls_of_the_right_shap
             node_args: &[],
             sandbox: false,
         })
+        .unwrap_err()
+        .to_string();
+        err.strip_prefix(&format!("{}:1: ", in_file.display()))
+            .unwrap_or(&err)
+            .to_string()
+    };
+    // A function that stays in the original: it is not "not an export", and the message does not
+    // blame `--keep`, since `bridge` also keeps blocked functions out by itself.
+    assert_eq!(
+        refused(0, r#"{"fn":"whisper","args":["Hi"]}"#),
+        "`whisper` stays in the original (uses locale), so it is not recorded"
+    );
+    // A class-only unit used to print `(exports: )`.
+    let unknown = refused(1, r#"{"fn":"inc","args":[1]}"#);
+    assert!(unknown.contains("classes: Counter"), "{unknown}");
+    assert!(!unknown.contains("exports:"), "{unknown}");
+    // A misspelled class names the ported ones.
+    assert_eq!(
+        refused(2, r#"{"class":"Cnt","ctor":[],"calls":[]}"#),
+        "`Cnt` is not a ported class of this unit (classes: Counter)"
+    );
+        }
+
+        #[test]
         .unwrap_err();
         assert_eq!(
             err.to_string(),
