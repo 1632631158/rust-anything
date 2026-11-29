@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `fuzz` says `No fresh cases` and suggests a larger `--cases` or another `--seed` when every case
+  it generated is already in the recording, instead of printing `0/0 fresh cases match`, which
+  reads like a pass when nothing was tested (#995, #1000 by @AyhamJo7).
 - `setup` sets an agent up once when `--agent` names it twice (`--agent claude --agent claude`),
   instead of naming it twice in the header and listing every file twice (#989, #999 by
   @AyhamJo7).
