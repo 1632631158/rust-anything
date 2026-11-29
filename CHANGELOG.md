@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `setup` says `rust-anything is already set up for <agents>` and does not ask for a restart when
+  every file was already as it should be; the restart hint is printed only when a file was added
+  or updated (#990, #1001 by @AyhamJo7).
 - `fuzz` says `No fresh cases` and suggests a larger `--cases` or another `--seed` when every case
   it generated is already in the recording, instead of printing `0/0 fresh cases match`, which
   reads like a pass when nothing was tested (#995, #1000 by @AyhamJo7).
