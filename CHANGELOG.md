@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The MCP `diff` tool refuses a `float_tolerance` outside 0 to below 1 before it builds or
+  replays anything, with the words the CLI uses, instead of failing on the build check or
+  replaying every case first (#935, #998 by @AyhamJo7).
 - The MCP tools answer a bad `kind`, `profile`, `keep`, `allocator`, `end_state` or `lang`, and a
   `timeout` that is not a whole number, with the code `invalid_arguments` instead of `failed`; a
   string or fractional `timeout` no longer says `--timeout must be at least 1 second` (#938, #988
