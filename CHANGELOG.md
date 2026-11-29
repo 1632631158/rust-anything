@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `analyze` calls the Ruby bridge `magnus` instead of `Fiddle (C ABI)`, which is what `bridge`
+  generates. `--json` still says `"bridge": "fiddle"` so existing readers keep working
+  (#997, #1015 by @AyhamJo7).
 - `record --inputs` says that a function that stays in the original (kept with `bridge --keep` or
   blocked by `bridge`) stays there, with its reason, and is not recorded, names the classes of a unit that has any instead of printing `(exports: )`, and
   lists the ported classes when a `"class"` is misspelled (#981, #1011 by @AyhamJo7).
