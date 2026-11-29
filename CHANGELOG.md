@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `docs/how-it-works.md` and the skill say that batches are not available for C, PHP, C#,
+  PowerShell and Swift, as `bridge --batch` does (#926, #1020 by @AyhamJo7).
 - The skill says `profile` does not run C, Kotlin, PHP, C#, PowerShell or Swift workloads, not
   only C (#928, #1019 by @AyhamJo7).
 - The skill's step 4 and the Shadow row of `docs/how-it-works.md` say that PHP, C#, PowerShell and

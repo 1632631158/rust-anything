@@ -154,6 +154,39 @@ fn links_between_skill_files_resolve() {
 }
 
 #[test]
+fn the_docs_name_every_language_bridge_refuses_batches_for() {
+    let dir = std::env::temp_dir().join(format!("ra-batch-refusals-{}", std::process::id()));
+    let skill = std::fs::read_to_string(skill_dir().join("SKILL.md")).unwrap();
+    let bullet = skill
+        .split("- Items and other arguments:")
+        .nth(1)
+        .and_then(|rest| rest.split("\n- ").next())
+        .expect("SKILL.md lists what a batch takes");
+    let words: Vec<&str> = bullet
+        .split_whitespace()
+        .map(|w| w.trim_matches(|c| ",.;:()`".contains(c)))
+        .collect();
+    let how_it_works = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/how-it-works.md"),
+    )
+    .unwrap();
+    let claim = how_it_works
+        .lines()
+        .find_map(|l| {
+            l.split("gets batches")
+                .next()
+                .filter(|_| l.contains("gets batches"))
+        })
+        .expect("how-it-works.md says which languages get batches");
+    let claim_words: Vec<&str> = claim
+        .split_whitespace()
+        .map(|w| w.trim_matches(|c| ",.;:()`".contains(c)))
+        .collect();
+    for (language, name) in [
+        ("c", "C"),
+}
+
+#[test]
 fn the_skill_names_every_language_profile_refuses() {
     use rust_anything::lang::Lang;
     let dir = std::env::temp_dir().join(format!("ra-profile-refusals-{}", std::process::id()));
@@ -223,6 +256,21 @@ fn the_languages_shadow_refuses_are_named_where_the_docs_tell_you_to_run_it() {
             ),
         )
         .unwrap();
+        let err = rust_anything::bridge::add_batches(&crate_dir, &["f:a".to_string()])
+            .map(|_| ())
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("`--batch` is not available"), "{name}: {err}");
+        assert!(
+            words.contains(&name),
+            "the skill's batch bullet does not name {name}: {bullet}"
+        );
+        assert!(
+            claim_words.contains(&name),
+            "how-it-works.md does not name {name}: {claim}"
+        }
+
+        #[test]
         let err = rust_anything::shadow::shadow(&crate_dir, None)
             .unwrap_err()
             .to_string();
@@ -238,6 +286,9 @@ fn the_languages_shadow_refuses_are_named_where_the_docs_tell_you_to_run_it() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+}
+
+#[test]
 }
 
 #[test]
