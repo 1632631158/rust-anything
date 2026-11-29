@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `doctor`'s macOS fixes for `node`, `python3`, `java` and `javac` put the Homebrew formula on
+  `PATH` (`node@24` and `openjdk@21` are keg-only, `python@3.13` links only `python3.13`), as the
+  Ruby fix already did, so `doctor` finds the command after the fix (#982, #1013 by @AyhamJo7).
 - The README `bridge` writes lists the ported classes under `## Classes`, and leaves out a heading
   that has nothing under it (a unit with only a class had an empty `## Functions`)
   (#983, #1012 by @AyhamJo7).
