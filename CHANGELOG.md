@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The MCP tools answer a bad `kind`, `profile`, `keep`, `allocator`, `end_state` or `lang`, and a
+  `timeout` that is not a whole number, with the code `invalid_arguments` instead of `failed`; a
+  string or fractional `timeout` no longer says `--timeout must be at least 1 second` (#938, #988
+  by @AyhamJo7).
 - The `rules` hint and the `map` footer name the repository folder you passed, so running the
   suggested command from another folder no longer writes `./rust/RULES.md` (#960, #986 by
   @m3lonxd).
