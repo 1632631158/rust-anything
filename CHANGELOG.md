@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `analyze` (and `bridge`, which runs it first) parses each imported file once per run instead of
+  once per importer, so a monorepo where a package imports another workspace package no longer
+  takes minutes: LibreChat went from 134 s to 7.3 s in a release build, with identical output
+  (#1026, #1027 by @AyhamJo7).
 - `docs/how-it-works.md` and the skill say that batches are not available for C, PHP, C#,
   PowerShell and Swift, as `bridge --batch` does (#926, #1020 by @AyhamJo7).
 - The skill says `profile` does not run C, Kotlin, PHP, C#, PowerShell or Swift workloads, not
