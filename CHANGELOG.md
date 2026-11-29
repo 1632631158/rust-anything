@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `app record --help` and `app front-door --help` name servers (HTTP cases, the axum proxy) and
+  libraries next to CLIs, as the MCP tool descriptions already did (#971, #1016 by @AyhamJo7).
 - `analyze` words the dynamic regex and dynamic code risks for every language: the guidance, the
   risk title and the note on a blocked unit no longer say "JS syntax", "keep this in JS" or
   `new Function` for a Ruby, Python or PHP unit (#996, #1014 by @AyhamJo7).
