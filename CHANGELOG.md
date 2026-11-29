@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The FAQ's runtime table lists Swift 5.9+ (`swiftc`) and its error table has a Swift row: a
+  port's `Err("Type: message")` is thrown as `<Crate>Error` with `typeName` and `message`
+  (#930, #1021 by @AyhamJo7).
 - The skill's list of MCP tools names `fuzz`, `map`, `log` and `package`, and a test keeps it equal
   to what `rust-anything mcp` serves (#925, #1017 by @AyhamJo7).
 - `app record --help` and `app front-door --help` name servers (HTTP cases, the axum proxy) and
