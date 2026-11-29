@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The skill's step 4 and the Shadow row of `docs/how-it-works.md` say that PHP, C#, PowerShell and
+  Swift have no shadow module, as `shadow` itself does (#927, #1018 by @AyhamJo7).
 - `analyze` calls the Ruby bridge `magnus` instead of `Fiddle (C ABI)`, which is what `bridge`
   generates. `--json` still says `"bridge": "fiddle"` so existing readers keep working
   (#997, #1015 by @AyhamJo7).
