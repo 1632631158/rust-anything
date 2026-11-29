@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The skill's list of MCP tools names `fuzz`, `map`, `log` and `package`, and a test keeps it equal
+  to what `rust-anything mcp` serves (#925, #1017 by @AyhamJo7).
 - `app record --help` and `app front-door --help` name servers (HTTP cases, the axum proxy) and
   libraries next to CLIs, as the MCP tool descriptions already did (#971, #1016 by @AyhamJo7).
 - `analyze` words the dynamic regex and dynamic code risks for every language: the guidance, the
