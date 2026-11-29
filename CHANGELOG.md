@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- New apps in Rust, spec first (CLIs). `rust-anything new <dir>` starts a binary crate with
+  `spec/`: SPEC.md (what the app does, what it does not, open questions), RULES.md and
+  `spec/cases/`, trycmd cases in the format `app record` writes. The user approves the cases with
+  `rust-anything spec approve` (a terminal command, not an MCP tool), and `rust-anything spec
+  check` builds the app, runs every case against it, runs fmt, clippy, tests and the `unsafe`
+  audit, and says whether it is done: every case approved and passing, none edited or removed
+  since its approval, no open question. Otherwise it names the next step, and says when the last
+  changes to `src/` gained nothing. `new` and `spec_check` are MCP tools, the skill has a
+  `new-app.md`, and `rules` writes `spec/RULES.md` in such an app. Design and later slices
+  (libraries, servers, a reference program as the oracle): `docs/proposals/new-apps.md`.
 - `record` and `fuzz` reach values inside encoded string arguments. When a recorded argument is
   JSON, or base64 or base64url JSON (a token payload), `record` adds cases with each inner value
   changed (dates in the shapes JS's `Date.parse` and other runtimes accept, numbers, strings,
