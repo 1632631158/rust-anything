@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The mismatch reports of the generated Python shadow carry the keyword arguments of the call (a
+  `kwargs` object, for functions, methods and constructors) when it had any, so a report names a
+  call that can be replayed (#991, #1004 by @AyhamJo7).
 - `analyze` resolves Python imports from lookups built once per run instead of scanning every
   file path for each import: a repository of about 9,000 Python files went from 153 s to 16 s in a
   release build, with identical output (#1030, #1031 by @AyhamJo7).
