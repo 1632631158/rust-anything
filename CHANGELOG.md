@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `analyze` resolves Python imports from lookups built once per run instead of scanning every
+  file path for each import: a repository of about 9,000 Python files went from 153 s to 16 s in a
+  release build, with identical output (#1030, #1031 by @AyhamJo7).
 - `analyze` looks types up by name when it checks whether a type reaches a function member,
   instead of scanning every type in scope for every word: on a folder that imports thousands of
   generated types it no longer spends most of its time there, with identical output
