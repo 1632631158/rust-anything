@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A `{"$utf16": [...]}` list whose items are not all code units (70000, -1, `true`, a nested
+  value) stays a plain dict in a PyO3 port, as the Python driver already read it, instead of
+  raising `ValueError: invalid $utf16 code unit` on every case (#1090, #1099 by @ege-arhan).
+
 ## 5.1.0 (2026-11-30)
 
 - An interrupted `fuzz` round (Ctrl-C, a killed process) no longer leaves its cases in
