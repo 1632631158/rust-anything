@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- An interrupted `fuzz` round (Ctrl-C, a killed process) no longer leaves its cases in
+  `cases.jsonl`: the next `record`, `diff`, `fuzz` or `gate` puts the recording back and says so
+  (#1053, #1084 by @jay23606).
 - Swift `UInt` and `UInt64` parameters and results are bridged as `u64` instead of refused, so
   values above `Int64.max` keep their range in the port (#1085 by @XiaoBinGan, part of #1045).
 - `fuzz --sandbox` (and `sandbox` in the MCP `fuzz` tool) runs the original in every round as

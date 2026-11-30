@@ -5,6 +5,8 @@ mod common;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
+#[cfg(unix)]
+use std::process::{Child, ExitStatus};
 
 use rust_anything::bridge::{self, Kind};
 use rust_anything::harness::{self, DiffOptions, RecordOptions};
@@ -56,6 +58,45 @@ fn record(dir: &Path, count: usize) -> harness::RecordOutcome {
         sandbox: false,
     })
     .unwrap()
+}
+
+#[cfg(unix)]
+struct ChildGuard(Option<Child>);
+
+#[cfg(unix)]
+impl ChildGuard {
+    fn child(&mut self) -> &mut Child {
+        self.0.as_mut().unwrap()
+    }
+
+    fn wait(mut self) -> std::io::Result<ExitStatus> {
+        let status = self.child().wait();
+        if status.is_ok() {
+            drop(self.0.take());
+        }
+        status
+    }
+}
+
+#[cfg(unix)]
+impl Drop for ChildGuard {
+    fn drop(&mut self) {
+        if let Some(mut child) = self.0.take() {
+            let _ = child.kill();
+            let _ = child.wait();
+        }
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn child_guard_kills_and_reaps_child_on_drop() {
+    let child = Command::new("sleep").arg("30").spawn().unwrap();
+    let pid = child.id().to_string();
+    drop(ChildGuard(Some(child)));
+
+    let status = Command::new("kill").args(["-0", &pid]).status().unwrap();
+    assert!(!status.success(), "child process {pid} survived guard drop");
 }
 
 fn diff(dir: &Path) -> harness::DiffOutcome {
@@ -657,5 +698,66 @@ fn record_and_fuzz_vary_a_date_inside_a_base64url_json_argument() {
         report["failed"].as_u64().unwrap() > 0 && !fuzzed.is_empty(),
         "fuzz varies the date inside a recorded payload: {report}"
     );
+    std::fs::remove_dir_all(&repo).unwrap();
+}
+
+/// Ctrl-C (SIGINT) in the middle of a round: no `Drop` runs, so the round's fresh cases stay in
+/// `cases.jsonl` unless the next command puts the recording back.
+#[cfg(unix)]
+#[test]
+fn ctrl_c_during_fuzz_leaves_the_recording_as_it_was() {
+    use std::time::{Duration, Instant};
+
+    if !common::have("node") {
+        return;
+    }
+    let (repo, dir) = bridged(
+        "fuzzint",
+        "calc.ts",
+        "export function sum3(a: number, b: number, c: number): number {\n  return a + b + c\n}\n",
+        "pub fn sum3(a: f64, b: f64, c: f64) -> Result<f64, String> {\n    Ok(a + b + c)\n}\n",
+    );
+    record(&dir, 2);
+    harness::build(&dir).unwrap();
+    let before = std::fs::read(dir.join(harness::CASES)).unwrap();
+
+    let mut child = ChildGuard(Some(
+        Command::new(CLI)
+            .args(["fuzz", "--time", "600", "--cases", "100", "--seed", "7"])
+            .arg(&dir)
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+            .unwrap(),
+    ));
+    let started = Instant::now();
+    // Wait until a round has written its fresh cases over the recording.
+    while std::fs::read(dir.join(harness::CASES)).unwrap() == before {
+        assert!(
+            child.child().try_wait().unwrap().is_none(),
+            "fuzz ended before a round wrote its cases"
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(240),
+            "no round wrote its cases"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let status = Command::new("kill")
+        .args(["-INT", &child.child().id().to_string()])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    child.wait().unwrap();
+
+    // The next command that reads the recording puts it back, and says so.
+    let out = Command::new(CLI).arg("diff").arg(&dir).output().unwrap();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(
+        std::fs::read(dir.join(harness::CASES)).unwrap(),
+        before,
+        "cases.jsonl was not put back after an interrupted fuzz round: {stderr}"
+    );
+    assert!(stderr.contains("restored"), "{stderr}");
     std::fs::remove_dir_all(&repo).unwrap();
 }

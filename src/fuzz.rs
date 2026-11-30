@@ -71,6 +71,10 @@ fn is_zero(n: &usize) -> bool {
 
 const SHOWN: usize = 20;
 
+/// The copy of the round's files, under `.rust-anything/`, and the list of which were present.
+const RESTORE_DIR: &str = "fuzz-restore";
+const RESTORE_LIST: &str = "present.txt";
+
 /// Puts `cases.jsonl` and the timed-out list back as they were, also on an error.
 struct Restore(Vec<(PathBuf, Option<Vec<u8>>)>);
 
@@ -94,6 +98,104 @@ impl Drop for Restore {
             };
         }
     }
+}
+
+/// The files a round writes into and puts back: the recording and the two lists the drivers write.
+fn round_files(crate_dir: &Path) -> Vec<PathBuf> {
+    let work = crate_dir.join(WORK_DIR);
+    vec![
+        crate_dir.join(CASES),
+        work.join(harness::TIMED_OUT),
+        work.join(harness::DROPPED),
+    ]
+}
+
+fn restore_dir(crate_dir: &Path) -> PathBuf {
+    crate_dir.join(WORK_DIR).join(RESTORE_DIR)
+}
+
+/// A copy of the files a round writes, kept in `.rust-anything/fuzz-restore/` while `fuzz` and
+/// `held-out` run. `Restore` puts them back when the run returns, but a run that is killed
+/// (SIGINT, SIGTERM, a CI timeout) runs no `Drop`: the copy stays, and the next command that
+/// reads the recording puts it back ([`put_back_locked`]). The list of present files is written
+/// last, so a copy without one was still being made and the recording was never touched.
+struct RestorePoint(PathBuf);
+
+impl RestorePoint {
+    fn save(crate_dir: &Path) -> Result<Self> {
+        let dir = restore_dir(crate_dir);
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir)?;
+        let mut present = Vec::new();
+        for path in round_files(crate_dir) {
+            if path.is_file() {
+                let name = file_name(&path);
+                std::fs::copy(&path, dir.join(&name))?;
+                present.push(name);
+            }
+        }
+        let list_tmp = dir.join(format!("{RESTORE_LIST}.tmp"));
+        std::fs::write(&list_tmp, present.join("\n"))?;
+        std::fs::rename(list_tmp, dir.join(RESTORE_LIST))?;
+        Ok(Self(dir))
+    }
+}
+
+impl Drop for RestorePoint {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// Puts the files of an interrupted round back from its copy, and says so. Caller holds the
+/// recording lock.
+fn put_back_locked(crate_dir: &Path) -> Result<Option<String>> {
+    let dir = restore_dir(crate_dir);
+    if !dir.exists() {
+        return Ok(None);
+    }
+    let Ok(list) = std::fs::read_to_string(dir.join(RESTORE_LIST)) else {
+        // The copy was still being made, so the recording was not touched yet.
+        std::fs::remove_dir_all(&dir)?;
+        return Ok(None);
+    };
+    for path in round_files(crate_dir) {
+        let name = file_name(&path);
+        if list.lines().any(|l| l == name) {
+            std::fs::copy(dir.join(&name), &path)?;
+        } else {
+            match std::fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(e.into()),
+            }
+        }
+    }
+    std::fs::remove_dir_all(&dir)?;
+    Ok(Some(format!(
+        "restored {CASES} and its lists from the copy an interrupted `fuzz` or `held-out` left in {}",
+        dir.display()
+    )))
+}
+
+/// Puts back what an interrupted `fuzz` or `held-out` left in the recording. Does nothing while
+/// a run holds the recording lock (a live run is not interrupted). Called by every command that
+/// reads the recording before it reads it.
+pub fn recover_interrupted(crate_dir: &Path) -> Result<Option<String>> {
+    if !restore_dir(crate_dir).exists() {
+        return Ok(None);
+    }
+    let Some(_lock) = RecordingLock::try_take(crate_dir)? else {
+        return Ok(None);
+    };
+    put_back_locked(crate_dir)
 }
 
 /// Removes the driver's scratch files (the inputs it was given, what it recorded so far, the
@@ -145,6 +247,22 @@ impl RecordingLock {
             .open(work.join("recording.lock"))?;
         file.lock()?;
         Ok(Self(file))
+    }
+
+    /// [`RecordingLock::take`] without waiting: `None` when another run holds the lock.
+    fn try_take(crate_dir: &Path) -> Result<Option<Self>> {
+        let work = crate_dir.join(WORK_DIR);
+        std::fs::create_dir_all(&work)?;
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(work.join("recording.lock"))?;
+        match file.try_lock() {
+            Ok(()) => Ok(Some(Self(file))),
+            Err(std::fs::TryLockError::WouldBlock) => Ok(None),
+            Err(std::fs::TryLockError::Error(e)) => Err(e.into()),
+        }
     }
 }
 
@@ -311,6 +429,10 @@ pub fn fuzz(opts: &FuzzOptions) -> Result<FuzzOutcome> {
         crate::process::sandbox_tool()?;
     }
     let _lock = RecordingLock::take(&crate_dir)?;
+    if let Some(msg) = put_back_locked(&crate_dir)? {
+        eprintln!("{msg}");
+    }
+    let _point = RestorePoint::save(&crate_dir)?;
     let seed = opts.seed.unwrap_or_else(random_seed);
     let recording = crate_dir.join(CASES);
     let original = std::fs::read_to_string(&recording).unwrap_or_default();
@@ -343,11 +465,7 @@ pub fn fuzz(opts: &FuzzOptions) -> Result<FuzzOutcome> {
     let mut unrecorded = 0;
     let started = Instant::now();
     {
-        let _restore = Restore::new(&[
-            recording.clone(),
-            crate_dir.join(WORK_DIR).join(harness::TIMED_OUT),
-            crate_dir.join(WORK_DIR).join(harness::DROPPED),
-        ]);
+        let _restore = Restore::new(&round_files(&crate_dir));
         loop {
             let salt = splitmix(seed.wrapping_add(outcome.rounds)) | 0x100;
             outcome.rounds += 1;
@@ -770,6 +888,10 @@ pub fn held_out(opts: &HeldOutOptions) -> Result<HeldOutOutcome> {
     harness::ensure_built(&crate_dir, &manifest)?;
     anyhow::ensure!(opts.cases > 0, "held-out cases must be at least 1");
     let _lock = RecordingLock::take(&crate_dir)?;
+    if let Some(msg) = put_back_locked(&crate_dir)? {
+        eprintln!("{msg}");
+    }
+    let _point = RestorePoint::save(&crate_dir)?;
     let seed = opts.seed.unwrap_or_else(random_seed);
     let recording = crate_dir.join(CASES);
     let original = std::fs::read_to_string(&recording).unwrap_or_default();
@@ -825,11 +947,7 @@ pub fn held_out(opts: &HeldOutOptions) -> Result<HeldOutOutcome> {
     let ran;
     let d;
     {
-        let _restore = Restore::new(&[
-            recording.clone(),
-            crate_dir.join(WORK_DIR).join(harness::TIMED_OUT),
-            crate_dir.join(WORK_DIR).join(harness::DROPPED),
-        ]);
+        let _restore = Restore::new(&round_files(&crate_dir));
         (ran, d) = record_and_diff(&record_opts, &diff_opts, &manifest, &cases)?;
         if lines(&ran).next().is_none() {
             return Err(nothing_recorded(&crate_dir, cases.len(), seed));
@@ -939,6 +1057,45 @@ mod tests {
         }
         assert_eq!(std::fs::read_to_string(&kept).unwrap(), "old");
         assert!(!fresh.exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn incomplete_restore_list_does_not_change_recording() {
+        let dir = std::env::temp_dir().join(format!(
+            "rust-anything-incomplete-restore-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(restore_dir(&dir)).unwrap();
+        let cases = dir.join(CASES);
+        let original = b"original recording\n";
+        std::fs::write(&cases, original).unwrap();
+        // A crash during the temporary list write must not make recovery treat the
+        // (not yet published) empty list as a completed snapshot.
+        std::fs::write(restore_dir(&dir).join(format!("{RESTORE_LIST}.tmp")), "").unwrap();
+
+        assert!(put_back_locked(&dir).unwrap().is_none());
+        assert_eq!(std::fs::read(&cases).unwrap(), original);
+        assert!(!restore_dir(&dir).exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn completed_empty_restore_list_removes_files_created_by_interrupted_round() {
+        let dir = std::env::temp_dir().join(format!(
+            "rust-anything-empty-restore-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(restore_dir(&dir)).unwrap();
+        let cases = dir.join(CASES);
+        std::fs::write(&cases, "created by interrupted round\n").unwrap();
+        std::fs::write(restore_dir(&dir).join(RESTORE_LIST), "").unwrap();
+
+        assert!(put_back_locked(&dir).unwrap().is_some());
+        assert!(!cases.exists());
+        assert!(!restore_dir(&dir).exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
