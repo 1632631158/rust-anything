@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Go fixed-size array parameters and results (`[4]int`, `[32]byte`) are bridged as lists
+  (`Vec<T>`) instead of refused. The generated Go decodes only a list of exactly that length, so
+  a wrong-length argument or result is refused rather than padded or cut by `encoding/json`, and
+  `record` sends exactly that many items plus one list too long (#1103 by @Harsh28-raj, #1044).
 - `to_plain_json` in the generated `js.rs` escapes marker-shaped objects nested inside each
   other in linear time: each `$object` wrap used to shift everything written after it, so a deep
   tree of single-key `$map`-like objects cost the square of its depth on every call (#1095,
