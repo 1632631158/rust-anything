@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Swift `UInt` and `UInt64` parameters and results are bridged as `u64` instead of refused, so
+  values above `Int64.max` keep their range in the port (#1085 by @XiaoBinGan, part of #1045).
 - `fuzz --sandbox` (and `sandbox` in the MCP `fuzz` tool) runs the original in every round as
   `record --sandbox` does: no network, its repository read-only, the CPU limit, and on Linux the
   memory limit. It fails with the same message as `record --sandbox` when bubblewrap or
