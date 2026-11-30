@@ -37,6 +37,7 @@
 ## スポンサー
 
 <p align="center">Türkiye 🇹🇷 で <a href="https://github.com/erkamyaman">erKam Yaman</a> が制作<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything は無料のオープンソースです。お仕事の役に立っているなら、スポンサーが開発を支えます。</p>
 
 <p align="center">

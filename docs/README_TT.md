@@ -37,6 +37,7 @@
 ## Спонсорлар
 
 <p align="center">Türkiye 🇹🇷 илендә <a href="https://github.com/erkamyaman">erKam Yaman</a> ясаган<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything бушлай һәм ачык чыганаклы. Эшегезгә ярдәм итсә, спонсорлыгыгыз аны алга этәрә.</p>
 
 <p align="center">

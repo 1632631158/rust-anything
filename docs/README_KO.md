@@ -37,6 +37,7 @@
 ## 후원자
 
 <p align="center">Türkiye 🇹🇷에서 <a href="https://github.com/erkamyaman">erKam Yaman</a>가 만들었습니다<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything은 무료 오픈 소스입니다. 작업에 도움이 된다면, 후원이 개발을 이어 가게 합니다.</p>
 
 <p align="center">

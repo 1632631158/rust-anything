@@ -39,6 +39,7 @@
 ## حامیان
 
 <p align="center">ساخت Türkiye 🇹🇷، توسط <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything رایگان و متن‌باز است. اگر به کارتان می‌آید، حمایت مالی شما آن را پیش می‌برد.</p>
 
 <p align="center">

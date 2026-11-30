@@ -37,6 +37,7 @@
 ## Спонсоры
 
 <p align="center">Сделано в Türkiye 🇹🇷, автор <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything бесплатный и с открытым исходным кодом. Если он помогает в работе, ваша поддержка помогает ему развиваться.</p>
 
 <p align="center">

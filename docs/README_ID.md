@@ -37,9 +37,10 @@ Tulis ulang aplikasi Anda dalam Rust, dan buktikan perilakunya tetap sama.
 ## Sponsor
 
 <p align="center">Dibuat di Türkiye 🇹🇷 oleh <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything gratis dan open source. Jika membantu pekerjaan Anda, sponsor Anda membuatnya terus berjalan.</p>
 
-<p align="center"><sub>Keamanan Anda yang utama: sponsor mendapat logo dan tautan di sini, tidak lebih. Tidak ada rekomendasi berbayar dan tidak ada panduan setup untuk reseller API AI pihak ketiga, jadi tidak ada apa pun di sini yang mengarahkan kode, key, atau data Anda ke tempat yang tidak Anda pilih.</sub></p>
+<p align="center"><sub>Keamanan Anda yang utama: sponsor mendapat logo dan tautan di sini, serta shout-out di media sosial. Tidak ada rekomendasi berbayar dan tidak ada panduan setup untuk reseller API AI pihak ketiga, jadi tidak ada apa pun di sini yang mengarahkan kode, key, atau data Anda ke tempat yang tidak Anda pilih.</sub></p>
 
 <p align="center">
   <a href="https://coderabbit.link/er-kam">

@@ -39,6 +39,7 @@
 ## ھامىيلار
 
 <p align="center">Türkiye 🇹🇷 دە <a href="https://github.com/erkamyaman">erKam Yaman</a> ياسىغان<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything ھەقسىز ۋە ئوچۇق كودلۇق. خىزمىتىڭىزگە پايدىسى تەگسە، ياردىمىڭىز ئۇنى داۋاملاشتۇرىدۇ.</p>
 
 <p align="center">

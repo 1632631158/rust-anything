@@ -37,6 +37,7 @@ Réécrivez votre application en Rust, et prouvez qu'elle se comporte toujours d
 ## Sponsors
 
 <p align="center">Fait en Türkiye 🇹🇷 par <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything est gratuit et open source. S'il vous aide dans votre travail, votre parrainage le fait avancer.</p>
 
 <p align="center">

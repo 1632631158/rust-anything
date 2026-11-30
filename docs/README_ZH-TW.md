@@ -37,6 +37,7 @@
 ## 贊助商
 
 <p align="center">由 <a href="https://github.com/erkamyaman">erKam Yaman</a> 在 Türkiye 🇹🇷 製作<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything 免費且開源。如果它對你的工作有幫助，你的贊助能讓它持續發展。</p>
 
 <p align="center">

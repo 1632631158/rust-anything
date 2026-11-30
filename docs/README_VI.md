@@ -37,6 +37,7 @@ Viết lại ứng dụng bằng Rust, và chứng minh nó vẫn hoạt động
 ## Nhà tài trợ
 
 <p align="center">Sản xuất tại Türkiye 🇹🇷 bởi <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything miễn phí và mã nguồn mở. Nếu nó giúp ích cho công việc của bạn, tài trợ sẽ giúp dự án tiếp tục.</p>
 
 <p align="center">

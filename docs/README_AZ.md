@@ -37,6 +37,7 @@ Tətbiqinizi Rust-da yenidən yazın və onun hələ də eyni davrandığını s
 ## Sponsorlar
 
 <p align="center">Türkiyədə 🇹🇷 <a href="https://github.com/erkamyaman">erKam Yaman</a> tərəfindən hazırlanıb<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything pulsuz və açıq mənbəlidir. İşinizə yarayırsa, sponsorluğunuz onun inkişafını davam etdirir.</p>
 
 <p align="center">

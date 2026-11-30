@@ -37,6 +37,7 @@ Programmaňyzy Rust-da täzeden ýazyň we onuň henizem öňküsi ýaly işleý
 ## Hemaýatkärler
 
 <p align="center">Türkiýede 🇹🇷 <a href="https://github.com/erkamyaman">erKam Yaman</a> tarapyndan ýasaldy<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything mugt we açyk çeşmeli. Işiňize kömek etse, hemaýatkärligiňiz ony dowam etdirýär.</p>
 
 <p align="center">

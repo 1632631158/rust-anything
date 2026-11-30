@@ -37,6 +37,7 @@ Ilovangizni Rust'da qayta yozing va u hamon xuddi shunday ishlashini isbotlang.
 ## Homiylar
 
 <p align="center">Türkiye 🇹🇷 da <a href="https://github.com/erkamyaman">erKam Yaman</a> tomonidan yaratilgan<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything bepul va ochiq manbali. Agar ishingizga yordam bersa, homiyligingiz uni davom ettiradi.</p>
 
 <p align="center">

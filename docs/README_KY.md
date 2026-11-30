@@ -37,6 +37,7 @@
 ## Демөөрчүлөр
 
 <p align="center">Türkiye 🇹🇷 өлкөсүндө <a href="https://github.com/erkamyaman">erKam Yaman</a> жасаган<br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything акысыз жана ачык булактуу. Ишиңизге жардам берсе, демөөрчүлүгүңүз аны алга жылдырат.</p>
 
 <p align="center">

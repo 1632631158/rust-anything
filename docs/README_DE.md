@@ -37,6 +37,7 @@ Schreibe deine App in Rust neu und beweise, dass sie sich weiterhin genauso verh
 ## Sponsoren
 
 <p align="center">Made in Türkiye 🇹🇷 von <a href="https://github.com/erkamyaman">erKam Yaman</a><br>
+X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything ist kostenlos und Open Source. Wenn es dir bei der Arbeit hilft, hält dein Sponsoring es am Laufen.</p>
 
 <p align="center">
