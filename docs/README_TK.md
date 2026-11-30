@@ -40,6 +40,8 @@ Programmaňyzy Rust-da täzeden ýazyň we onuň henizem öňküsi ýaly işleý
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything mugt we açyk çeşmeli. Işiňize kömek etse, hemaýatkärligiňiz ony dowam etdirýär.</p>
 
+<p align="center"><sub><b>Rust Anything-iň hiç hili coin-i ýa-da token-i ýok.</b> Muny teklip edýän ýa-da satýan islendik adamyň bu taslama bilen baglanyşygy ýok, şonuň üçin bu ady ulanýan şübheli hiç zada ynanmaň.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

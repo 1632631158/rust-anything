@@ -42,6 +42,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything مجاني ومفتوح المصدر. إن كان يفيدك في عملك، فرعايتك تبقيه مستمرًا.</p>
 
+<p align="center"><sub><b>لا توجد عملة أو توكن لـ Rust Anything.</b> أي شخص يعرض أو يبيع واحدة لا علاقة له بهذا المشروع، فلا تثق بأي شيء مشبوه يستخدم اسمه.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

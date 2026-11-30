@@ -40,6 +40,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything 免費且開源。如果它對你的工作有幫助，你的贊助能讓它持續發展。</p>
 
+<p align="center"><sub><b>Rust Anything 沒有任何幣或代幣。</b>任何推銷或販售這類東西的人都與本專案無關，請不要相信任何借用這個名稱的可疑東西。</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

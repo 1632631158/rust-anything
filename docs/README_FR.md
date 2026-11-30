@@ -40,6 +40,8 @@ Réécrivez votre application en Rust, et prouvez qu'elle se comporte toujours d
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything est gratuit et open source. S'il vous aide dans votre travail, votre parrainage le fait avancer.</p>
 
+<p align="center"><sub><b>Il n'existe aucun coin ni token Rust Anything.</b> Quiconque en propose ou en vend un n'a aucun lien avec ce projet : ne faites confiance à rien de louche qui utilise ce nom.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

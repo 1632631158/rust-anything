@@ -40,6 +40,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything は無料のオープンソースです。お仕事の役に立っているなら、スポンサーが開発を支えます。</p>
 
+<p align="center"><sub><b>Rust Anything のコインやトークンは存在しません。</b>それを勧めたり販売したりする人はこのプロジェクトとは無関係です。この名前を使った怪しいものは信用しないでください。</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

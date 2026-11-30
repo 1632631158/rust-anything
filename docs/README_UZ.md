@@ -40,6 +40,8 @@ Ilovangizni Rust'da qayta yozing va u hamon xuddi shunday ishlashini isbotlang.
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything bepul va ochiq manbali. Agar ishingizga yordam bersa, homiyligingiz uni davom ettiradi.</p>
 
+<p align="center"><sub><b>Rust Anything'ning hech qanday coin yoki token'i yo'q.</b> Uni taklif qilgan yoki sotgan har qanday odamning bu loyihaga aloqasi yo'q, shuning uchun bu nomni ishlatgan shubhali hech narsaga ishonmang.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

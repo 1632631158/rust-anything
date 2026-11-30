@@ -40,6 +40,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything безкоштовний і з відкритим кодом. Якщо він допомагає у вашій роботі, спонсорство допомагає йому розвиватися.</p>
 
+<p align="center"><sub><b>У Rust Anything немає жодної монети чи токена.</b> Будь-хто, хто пропонує чи продає таку, не пов'язаний із цим проєктом, тож не довіряйте нічому сумнівному під цією назвою.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

@@ -40,6 +40,8 @@ Uygulamanızı Rust ile yeniden yazın ve hâlâ aynı davrandığını kanıtla
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything ücretsiz ve açık kaynaktır. İşinize yarıyorsa, sponsor olmanız geliştirmeyi sürdürür.</p>
 
+<p align="center"><sub><b>Rust Anything'in hiçbir coin'i veya token'ı yok.</b> Böyle bir şey teklif eden ya da satan kimsenin bu projeyle ya da benimle bir ilgisi yok; bu isimleri kullanan şüpheli hiçbir şeye güvenmeyin.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

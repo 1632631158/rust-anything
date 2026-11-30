@@ -40,6 +40,8 @@ Schreibe deine App in Rust neu und beweise, dass sie sich weiterhin genauso verh
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything ist kostenlos und Open Source. Wenn es dir bei der Arbeit hilft, hält dein Sponsoring es am Laufen.</p>
 
+<p align="center"><sub><b>Es gibt keinen Rust-Anything-Coin oder -Token.</b> Wer einen anbietet oder verkauft, hat nichts mit diesem Projekt zu tun. Vertraue also nichts Zwielichtigem, das diesen Namen benutzt.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

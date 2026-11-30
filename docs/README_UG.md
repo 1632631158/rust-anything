@@ -42,6 +42,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything ھەقسىز ۋە ئوچۇق كودلۇق. خىزمىتىڭىزگە پايدىسى تەگسە، ياردىمىڭىز ئۇنى داۋاملاشتۇرىدۇ.</p>
 
+<p align="center"><sub><b>Rust Anything نىڭ ھېچقانداق coin ياكى token ى يوق.</b> ئۇنى تەۋسىيە قىلغان ياكى ساتقان ھەر قانداق كىشىنىڭ بۇ تۈر بىلەن ئالاقىسى يوق، شۇڭا بۇ نامنى ئىشلەتكەن گۇمانلىق ھېچ نەرسىگە ئىشەنمەڭ.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>

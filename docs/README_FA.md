@@ -42,6 +42,8 @@
 X: <a href="https://x.com/RustAnything">@RustAnything</a> · <a href="https://x.com/erkamyaman_ng">@erkamyaman_ng</a><br>
 Rust Anything رایگان و متن‌باز است. اگر به کارتان می‌آید، حمایت مالی شما آن را پیش می‌برد.</p>
 
+<p align="center"><sub><b>هیچ کوین یا توکنی برای Rust Anything وجود ندارد.</b> هر کسی که چنین چیزی پیشنهاد کند یا بفروشد به این پروژه ربطی ندارد، پس به هیچ چیز مشکوکی که از این نام استفاده می‌کند اعتماد نکنید.</sub></p>
+
 <p align="center">
   <a href="https://coderabbit.link/er-kam">
     <picture>
