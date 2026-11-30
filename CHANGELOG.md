@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `fuzz --sandbox` (and `sandbox` in the MCP `fuzz` tool) runs the original in every round as
+  `record --sandbox` does: no network, its repository read-only, the CPU limit, and on Linux the
+  memory limit. It fails with the same message as `record --sandbox` when bubblewrap or
+  sandbox-exec is missing, instead of fuzzing unsandboxed. `fuzz` used to run the original
+  unsandboxed always (#1051, #1088 by @MannXo).
 - Python strings with lone surrogates (from `surrogateescape` or `surrogatepass`) now record,
   cross into a PyO3 port and come back unchanged: the driver and the generated conversion both
   carry them as `$utf16` code units, as the JS side already did (#1083 by @m3lonxd).
