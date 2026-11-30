@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `to_plain_json` in the generated `js.rs` escapes marker-shaped objects nested inside each
+  other in linear time: each `$object` wrap used to shift everything written after it, so a deep
+  tree of single-key `$map`-like objects cost the square of its depth on every call (#1095,
+  #1102 by @orshih6).
 - `diff`, `gate`, `enable`, `go` and `library replay` now check custom batch indexes
   (`port::<Fn>Index`) against the crate's recorded cases instead of testing only the per-item
   exports. When a crate defines a custom `<Fn>Index`, `rust-anything` groups the recorded cases by
