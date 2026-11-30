@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Python (PyO3) end-to-end tests for `fuzz` (with `kwargs`, `--keep` and `gate`) and
+  `record --pin-clock` (`time.time`, `datetime.now`, `date.today`, `random.random`,
+  `random.randint`), a `fuzz` and `held-out` dedup fix so fresh `kwargs` cases sharing positional
+  arguments are not dropped, and `TZ=UTC` documented in `record --help` and `docs/how-it-works.md`
+  (#1060, #1061 by @abiramcodes).
 - Go fixed-size array parameters and results (`[4]int`, `[32]byte`) are bridged as lists
   (`Vec<T>`) instead of refused. The generated Go decodes only a list of exactly that length, so
   a wrong-length argument or result is refused rather than padded or cut by `encoding/json`, and
