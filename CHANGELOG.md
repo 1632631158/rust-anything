@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `app record` says when it skips an `--inputs` line that repeats an earlier case (the same
+  arguments, stdin, environment and files): the summary counts them (`1644 from inputs, 17
+  duplicate inputs skipped`), a line names each with the case it repeats, and `--json` has them
+  in `duplicate_inputs`. Before, the count only came out short (#1140).
 - `fuzz --generator <command>` takes each round's inputs from your own program, run with
   `RUST_ANYTHING_SEED` and `RUST_ANYTHING_CASES` set and read like a `record --inputs` file, so a
   unit can be fuzzed over its real input domain and `--seed` replays the run. A non-zero exit or
