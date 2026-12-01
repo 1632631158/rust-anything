@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `app record` warns when every case (two or more) failed with the same exit code and the same
+  error output, quoting its last line (`same_failure` in `--json`): a command that never reached
+  the app, such as `python3 bin/jp.py` without its package on the path, recorded a
+  `ModuleNotFoundError` per case and read as a complete recording (#1142).
 - `app lift` no longer fails its `cargo test` on a normalizer that spans lines (a traceback's
   frames folded into one `[..]`): trycmd reads `[..]` inside one line only, so the cases whose
   output holds a `[..]` are skipped in `rust/app/tests/app_cases.rs` when such a normalizer is
