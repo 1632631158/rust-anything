@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `app lift` no longer fails its `cargo test` on a normalizer that spans lines (a traceback's
+  frames folded into one `[..]`): trycmd reads `[..]` inside one line only, so the cases whose
+  output holds a `[..]` are skipped in `rust/app/tests/app_cases.rs` when such a normalizer is
+  saved, `app replay` keeps checking them, and the "replay in CI" note counts them (#1134).
 - `app front-door` no longer takes a CLI's free-text first argument for subcommands: when a
   successful case starts with an argument that is neither a word nor a flag (`foo.bar[0]`), the
   app has one root command and its flags come from every successful case. jmespath.py's `jp.py`
