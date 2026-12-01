@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A case recorded twice (a generated input that is also a line of the inputs file) can be
+  accepted in `known-diffs.jsonl`: one entry now explains every copy of the case, and the count
+  of accepted cases that `diff`, `gate` and `--accept-known-diffs` show is the number of
+  mismatches the entries explain, not the number of entries used. Before, one entry removed both
+  mismatches but counted one, so `behavior` still failed, and a second entry for the same case
+  was reported as no longer differing (part of #1108).
 - `app record` warns when every case (two or more) failed with the same exit code and the same
   error output, quoting its last line (`same_failure` in `--json`): a command that never reached
   the app, such as `python3 bin/jp.py` without its package on the path, recorded a
