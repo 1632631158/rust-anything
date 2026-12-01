@@ -1401,6 +1401,13 @@ fn run() -> Result<ExitCode> {
             {
                 say!("Coverage: {line}");
             }
+            if !outcome.decoded.is_empty() {
+                say!(
+                    "Decoded inside: {}: most generated values fail the decode; give real \
+                     payloads with `--inputs`",
+                    outcome.decoded.join(", ")
+                );
+            }
         }
         Cmd::Refresh { crate_dir, batch } => {
             let r = if batch.is_empty() {
