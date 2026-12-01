@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `app front-door` no longer takes a CLI's free-text first argument for subcommands: when a
+  successful case starts with an argument that is neither a word nor a flag (`foo.bar[0]`), the
+  app has one root command and its flags come from every successful case. jmespath.py's `jp.py`
+  got 44 "commands" (expressions such as `foo`) and lost `--ast` and `-f`, and those cases could
+  never stop falling back (#1130).
 - Source walks leave out the repository's `rust/` folder once rust-anything works in it (a
   recording in `rust/app-cases/` or a front door in `rust/app/`), so `analyze` no longer counts
   the port's own scripts as units, entry points or dependencies: mid-port, jmespath.py read as
