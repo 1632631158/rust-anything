@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `fuzz --generator <command>` takes each round's inputs from your own program, run with
+  `RUST_ANYTHING_SEED` and `RUST_ANYTHING_CASES` set and read like a `record --inputs` file, so a
+  unit can be fuzzed over its real input domain and `--seed` replays the run. A non-zero exit or
+  a bad line fails the run and names the line. Also a `generator` parameter of the MCP `fuzz`
+  tool (#1049).
 - `analyze` and `record` warn when an exported TS/JS function passes a parameter, directly or
   through one local, to `JSON.parse`, `atob`, `Buffer.from(x, "base64" | "base64url" | "hex")`,
   `decodeURIComponent` or `new URLSearchParams`. Generated strings almost never get past such a
