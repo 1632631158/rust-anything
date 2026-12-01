@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `app record` on a lifted app rewrites `rust/app/tests/app_cases.rs` with the skips the new
+  recording needs: the list `app lift` chose stayed as it was, so cases recorded after the lift
+  that trycmd cannot check failed `cargo test` while `app replay` passed them (#1145).
 - `app record` says when it skips an `--inputs` line that repeats an earlier case (the same
   arguments, stdin, environment and files): the summary counts them (`1644 from inputs, 17
   duplicate inputs skipped`), a line names each with the case it repeats, and `--json` has them
