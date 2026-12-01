@@ -4073,6 +4073,35 @@ fn replay_cases(opts: &ReplayOptions) -> Result<ReplayOutcome> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    struct KillOnDrop(u32);
+
+    #[cfg(unix)]
+    impl Drop for KillOnDrop {
+        fn drop(&mut self) {
+            let _ = std::process::Command::new("kill")
+                .args(["-9", &self.0.to_string()])
+                .status();
+        }
+    }
+
+    #[cfg(unix)]
+    fn wait_until_gone(pid: u32) -> bool {
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(3) {
+            let alive = std::process::Command::new("kill")
+                .args(["-0", &pid.to_string()])
+                .status()
+                .map(|status| status.success())
+                .unwrap_or(false);
+            if !alive {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        false
+    }
+
     use super::*;
 
     #[test]
@@ -4252,6 +4281,7 @@ mod tests {
     fn a_cancelled_call_stops_its_cases_on_every_worker() {
         let dir = temp_dir("app-cancel").unwrap();
         let started = dir.join("started");
+        let pidfile = dir.join("pids");
         let call = crate::mcp::as_call();
         let cancel = call.canceller();
         let watched = started.clone();
@@ -4264,7 +4294,11 @@ mod tests {
         let command = [
             "/bin/sh".into(),
             "-c".into(),
-            format!("touch '{}'; sleep 30", started.display()),
+            format!(
+                "sleep 30 & echo $! >> '{}'; touch '{}'; wait",
+                pidfile.display(),
+                started.display()
+            ),
         ];
         let start = Instant::now();
         let runs = par_map(&[0, 1], |_| {
@@ -4280,6 +4314,12 @@ mod tests {
         });
         canceller.join().unwrap();
         drop(call);
+        let pids: Vec<u32> = std::fs::read_to_string(&pidfile)
+            .unwrap()
+            .lines()
+            .map(|line| line.trim().parse().unwrap())
+            .collect();
+        let _reap: Vec<KillOnDrop> = pids.iter().copied().map(KillOnDrop).collect();
         let _ = std::fs::remove_dir_all(&dir);
         assert!(
             start.elapsed() < Duration::from_secs(10),
@@ -4287,6 +4327,9 @@ mod tests {
             start.elapsed()
         );
         assert!(runs.iter().all(Result::is_err));
+        for pid in pids {
+            assert!(wait_until_gone(pid), "descendant {pid} is still running");
+        }
     }
 
     #[cfg(unix)]
@@ -4294,6 +4337,7 @@ mod tests {
     fn a_cancelled_call_does_not_wait_for_a_detached_child_holding_stdout() {
         let dir = temp_dir("app-cancel-detached").unwrap();
         let started = dir.join("started");
+        let pidfile = dir.join("pid");
         let call = crate::mcp::as_call();
         let cancel = call.canceller();
         let watched = started.clone();
@@ -4308,7 +4352,8 @@ mod tests {
             "/bin/sh".into(),
             "-c".into(),
             format!(
-                "perl -e 'setpgrp(0,0); sleep 15' & touch '{}'; exit 0",
+                "perl -e 'setpgrp(0,0); sleep 15' & echo $! > '{}'; touch '{}'; exit 0",
+                pidfile.display(),
                 started.display()
             ),
         ];
@@ -4324,6 +4369,12 @@ mod tests {
         );
         canceller.join().unwrap();
         drop(call);
+        let pid = std::fs::read_to_string(&pidfile)
+            .unwrap()
+            .trim()
+            .parse::<u32>()
+            .unwrap();
+        let _reap = KillOnDrop(pid);
         let _ = std::fs::remove_dir_all(&dir);
         assert!(
             start.elapsed() < Duration::from_secs(10),
