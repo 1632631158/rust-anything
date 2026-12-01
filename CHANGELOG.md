@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- A Python parameter whose default is neither `None` nor a literal (`def to_az_el(dec, ha,
+  lat=LAT)`) tells an explicit `None` from an argument left out: the PyO3 binding reads it with
+  `from_py_with`, so `to_az_el(1, 0, None)` reaches `port.rs` as `Some(Value::Null)` and
+  `to_az_el(1, 0)` as `None`. Before, both arrived as `None`, and a recorded case where the
+  original raises on the explicit `None` could not match. `refresh` regenerates the bindings
+  (#1157).
 - `gate`'s `runtime` check judges a path dependency's `include_str!` and `#[path]` against that
   dependency's own crate: a library the port moved into after a hand lift (`core-lib = { path =
   "../core/lib" }`) can keep `#[path = "port/doors.rs"] mod doors;` and include its own
