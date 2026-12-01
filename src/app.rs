@@ -2331,12 +2331,68 @@ impl Drop for PendingSnapshot {
     }
 }
 
+/// Per-repository lock held across `app::record`, so two concurrent records of one repository take
+/// turns instead of racing on `cases_dir` or `.pending` snapshots.
+struct AppRecordLock(Option<(std::fs::File, PathBuf)>);
+
+thread_local! {
+    static APP_RECORD_HELD: std::cell::RefCell<Vec<PathBuf>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+impl AppRecordLock {
+    fn take(repo: &Path) -> Result<Self> {
+        let lock_dir = repo.join("target").join("rust-anything");
+        std::fs::create_dir_all(&lock_dir)
+            .with_context(|| format!("creating {}", lock_dir.display()))?;
+        let path = lock_dir.join("app-record.lock");
+        if APP_RECORD_HELD.with(|held| held.borrow().iter().any(|p| p == &path)) {
+            return Ok(Self(None));
+        }
+        let file = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(&path)
+            .with_context(|| format!("opening {}", path.display()))?;
+        loop {
+            match file.try_lock() {
+                Ok(()) => break,
+                Err(std::fs::TryLockError::WouldBlock) if crate::mcp::cancelled() => {
+                    bail!("the wait for the app recording lock was stopped: the call was cancelled")
+                }
+                Err(std::fs::TryLockError::WouldBlock) => {
+                    std::thread::sleep(Duration::from_millis(50))
+                }
+                Err(std::fs::TryLockError::Error(e)) => return Err(e.into()),
+            }
+        }
+        APP_RECORD_HELD.with(|held| held.borrow_mut().push(path.clone()));
+        Ok(Self(Some((file, path))))
+    }
+}
+
+impl Drop for AppRecordLock {
+    fn drop(&mut self) {
+        if let Some((file, path)) = self.0.take() {
+            let _ = file.unlock();
+            APP_RECORD_HELD.with(|held| {
+                let mut held = held.borrow_mut();
+                if let Some(pos) = held.iter().rposition(|p| p == &path) {
+                    held.remove(pos);
+                }
+            });
+        }
+    }
+}
+
 pub fn record(opts: &RecordOptions) -> Result<RecordOutcome> {
     check_timeout(opts.timeout_secs)?;
     let repo = opts
         .repo
         .canonical()
         .with_context(|| format!("no folder {}", opts.repo.display()))?;
+    let _record_lock = AppRecordLock::take(&repo)?;
     let existing = Config::load(&repo)?;
     // The names the last recording wrote, and whether it wrote them to `http/` or to the CLI
     // folder: they are a recording's only in that folder.
