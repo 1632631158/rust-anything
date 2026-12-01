@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `refresh` puts `cdylib` back in a PyO3, napi or wasm crate's `crate-type` when it is missing,
+  keeping the kinds already there: on a unit crate `app lift` had made a plain library, it
+  regenerated the bindings but `build` then found no extension module (#1150).
 - Python ports can raise the original's own exception class when its constructor takes other
   arguments than the message, or none (`ParseError(position, token, type)`, `EmptyError()`): the
   bindings make it without running `__init__`, with the message as its `args`, and a class whose
