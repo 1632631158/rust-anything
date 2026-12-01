@@ -1516,6 +1516,55 @@ fn a_ruby_unit_is_bridged_with_magnus_and_json_keeps_its_old_value() {
 }
 
 #[test]
+fn unused_dev_tools_in_requirements_ask_no_decision() {
+    // jmespath.py's layout: `setup.py` declares nothing, `requirements.txt` is the dev environment.
+    let root = std::env::temp_dir().join(format!("ra-devtools-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("pkg")).unwrap();
+    std::fs::write(
+        root.join("setup.py"),
+        "from setuptools import setup\nsetup(name='pkg', packages=['pkg'])\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("requirements.txt"),
+        "wheel==0.45.1\npytest==8.4.1\npytest-cov==3.0.0\nhypothesis==5.35.4\n\
+         setuptools==71.1.0 ; python_version >= '3.12'\nrequests>=2\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("pkg/__init__.py"),
+        "import requests\n\n\ndef fetch(url):\n    return requests.get(url).text\n",
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("pkg/release.py"),
+        "import setuptools\n\n\ndef version():\n    return setuptools.__version__\n",
+    )
+    .unwrap();
+    let report = analyze(&root).unwrap();
+    let app = rust_anything::whole_app::whole_app(&root, &report);
+    std::fs::remove_dir_all(&root).unwrap();
+    for tool in ["wheel", "pytest", "pytest-cov", "hypothesis", "setuptools"] {
+        assert_eq!(
+            app.decisions
+                .iter()
+                .any(|d| d.topic == format!("dependency {tool}")),
+            tool == "setuptools",
+            "{tool}: {:#?}",
+            app.decisions
+        );
+        assert!(
+            app.dependencies
+                .iter()
+                .any(|d| d.names.iter().any(|n| n == tool)),
+            "{tool} is still listed: {:?}",
+            app.dependencies
+        );
+    }
+}
+
+#[test]
 fn the_port_folder_is_not_part_of_the_original() {
     // Everything a port writes lives in `rust/`: its scripts are not the app's entry points or units.
     let root = std::env::temp_dir().join(format!("ra-port-folder-{}", std::process::id()));

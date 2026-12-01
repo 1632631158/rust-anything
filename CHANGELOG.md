@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `analyze --whole-app` no longer asks a decision for a Python test, build or lint tool that no
+  unit imports (`pytest-cov`, `setuptools`, `wheel`, `coverage`, `tox`, `ruff`... from a dev
+  `requirements.txt`): the crate table marks the tooling row with `tooling = true`, and such a
+  dependency is still listed. jmespath.py went from five dependency decisions to one (#1136).
 - `app record` on a lifted app rewrites `rust/app/tests/app_cases.rs` with the skips the new
   recording needs: the list `app lift` chose stayed as it was, so cases recorded after the lift
   that trycmd cannot check failed `cargo test` while `app replay` passed them (#1145).
