@@ -397,6 +397,21 @@
   folder, with the user's name and the recording process's id in it, used to stay in the committed
   case, so replaying the original from another process failed those cases.
 
+- PHP: a public static method of a `final` class now bridges, records and diffs like a top-level
+  function when the class's file can be replaced (one declaration, no top-level code), every
+  public member is a static method and the class holds no static properties. The wrapper replaces
+  the class with a `final class` of the same name, so the original must already be final; a
+  non-final class keeps its static methods in PHP. A class with public instance methods or a
+  non-public constructor, static properties, other public members, a method that returns by
+  reference or a default that names a class constant or an imported constant, uses `__LINE__`,
+  `__FILE__` or `__DIR__`, or creates an object also keeps all its static methods in PHP, with the
+  reason. A class with one kept method keeps all its methods, whether the reason is a `void`
+  return or `--keep`, and the wrapper keeps a default that ends in `)` (`array()`, `(1)`) and a
+  multiline string default byte for byte (#1046 by @Ilhan-separ).
+- The PHP wrapper names the dispatcher's response variable so no parameter can shadow it: a
+  by-reference parameter named `answer` used to overwrite `ret`, `after`, `stdout` and `error`
+  on write-back, so a successful call returned `null` or threw.
+
 ## 5.1.0 (2026-11-30)
 
 - An interrupted `fuzz` round (Ctrl-C, a killed process) no longer leaves its cases in
