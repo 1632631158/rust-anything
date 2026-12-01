@@ -684,17 +684,22 @@ fn from_generator(
 }
 
 /// Why `gate` does not run the held-out check for this unit, `None` when it does. `fuzz` drives
-/// every language's record and diff drivers, but it has been run end to end against a real port
-/// only for TypeScript/JavaScript (`tests/fuzz.rs`); a check that fails a gate on a path nobody
-/// has run would block ports for the wrong reason, so the others skip and say so.
+/// every language's record and diff drivers, and `gate` runs this check only on the paths run end
+/// to end against a real port (`tests/fuzz.rs`, `tests/held_out.rs`): TypeScript/JavaScript napi
+/// and Python PyO3. A check that fails a gate on a path nobody has run would block ports for the
+/// wrong reason, so the others skip and say so.
 pub fn unsupported(language: crate::lang::Lang, kind: crate::bridge::Kind) -> Option<String> {
+    use crate::bridge::Kind;
     use crate::lang::Lang;
-    if language == Lang::Ts && kind == crate::bridge::Kind::Napi {
+    if matches!(
+        (language, kind),
+        (Lang::Ts, Kind::Napi) | (Lang::Python, Kind::Pyo3)
+    ) {
         return None;
     }
     Some(format!(
-        "fuzz is only tested for TypeScript/JavaScript napi ports, and this one is {} ({}); \
-         the recorded cases are the only inputs checked",
+        "fuzz is only tested for TypeScript/JavaScript napi and Python PyO3 ports, and this one is \
+         {} ({}); the recorded cases are the only inputs checked",
         language.name(),
         kind.label(),
     ))
@@ -767,11 +772,15 @@ fn change_char(s: &str, pick: &mut Pick) -> Option<String> {
     Some(chars.into_iter().collect())
 }
 
-/// A number with its sign flipped; zero becomes 1.
+/// An integer with its sign flipped; zero becomes 1.
 fn flip_sign(n: &serde_json::Number) -> Option<Value> {
-    if let Some(i) = n.as_i64() {
-        return Some(Value::from(if i == 0 { 1 } else { i.checked_neg()? }));
-    }
+    let i = n.as_i64()?;
+    Some(Value::from(if i == 0 { 1 } else { i.checked_neg()? }))
+}
+
+/// A float with its sign flipped; zero becomes 1.0. An integer recorded for a `float` parameter
+/// (a Python caller may pass one) is read as its `f64` value, so the result stays a float.
+fn flip_sign_float(n: &serde_json::Number) -> Option<Value> {
     let f = n.as_f64()?;
     serde_json::Number::from_f64(if f == 0.0 { 1.0 } else { -f }).map(Value::Number)
 }
@@ -914,6 +923,21 @@ impl Signatures {
             .is_none_or(|(params, types)| call_conforms(args, params, types))
     }
 
+    /// Whether each keyword argument of a call to `name` is within the parameter of the same
+    /// name. A function or a name this does not know is not judged.
+    fn allows_kwargs(&self, name: &str, kwargs: Option<&Value>) -> bool {
+        let Some(kwargs) = kwargs.and_then(Value::as_object) else {
+            return true;
+        };
+        self.0.get(name).is_none_or(|(params, types)| {
+            kwargs.iter().all(|(key, value)| {
+                params.iter().find(|p| &p.name == key).is_none_or(|p| {
+                    call_conforms(std::slice::from_ref(value), std::slice::from_ref(p), types)
+                })
+            })
+        })
+    }
+
     /// [`Self::allows`] for a generated case; class scenarios are not judged.
     fn allows_case(&self, case: &Value) -> bool {
         match (case["fn"].as_str(), case["args"].as_array()) {
@@ -930,7 +954,8 @@ fn perturb_value(v: &Value, ty: &RType, pick: &mut Pick) -> Option<Value> {
     match (ty, v) {
         (RType::Opt(inner), _) if !v.is_null() => perturb_value(v, inner, pick),
         (RType::Str, Value::String(s)) => change_char(s, pick).map(Value::String),
-        (RType::F64 | RType::Int, Value::Number(n)) => flip_sign(n),
+        (RType::Int, Value::Number(n)) => flip_sign(n),
+        (RType::F64, Value::Number(n)) => flip_sign_float(n),
         (RType::Bool, Value::Bool(b)) => Some(Value::Bool(!b)),
         (RType::Vec(inner), Value::Array(items)) if plain(inner) => change_list(items, inner, pick),
         _ => None,
@@ -969,8 +994,9 @@ fn perturb_args(
     })
 }
 
-/// Up to `per_function` new cases for each function, each a recorded call with one argument
-/// changed. Keys already in `seen` (recorded, or generated fresh) are left out.
+/// Up to `per_function` new cases for each function, each a recorded call with one positional
+/// argument changed, or a keyword argument when no positional argument can change. Other
+/// bindings are kept as recorded. Keys already in `seen` (recorded, or generated fresh) are left out.
 fn perturbed_cases(
     recorded: &str,
     manifest: &Manifest,
@@ -982,10 +1008,16 @@ fn perturbed_cases(
     let mut pick = Pick(splitmix(seed ^ 0x005E_ED0F_C0DE));
     let mut cases = Vec::new();
     for f in &manifest.exports {
-        let calls: Vec<Vec<Value>> = lines(recorded)
-            .filter(|(_, c)| c["fn"].as_str() == Some(f.name.as_str()) && c.get("kwargs").is_none())
-            .filter_map(|(_, c)| c["args"].as_array().cloned())
-            .filter(|a| !a.is_empty() && signatures.allows(&f.name, a))
+        let calls: Vec<Value> = lines(recorded)
+            .filter(|(_, c)| c["fn"].as_str() == Some(f.name.as_str()))
+            .filter(|(_, c)| {
+                c["args"].as_array().is_some_and(|a| {
+                    (!a.is_empty() || non_empty_kwargs(c).is_some())
+                        && signatures.allows(&f.name, a)
+                        && signatures.allows_kwargs(&f.name, non_empty_kwargs(c))
+                })
+            })
+            .map(|(_, c)| c)
             .collect();
         if calls.is_empty() {
             continue;
@@ -997,11 +1029,32 @@ fn perturbed_cases(
                 break;
             }
             let base = &calls[pick.below(calls.len())];
-            let Some(args) = perturb_args(base, &f.params, &mut pick) else {
+            let Some(args) = base["args"].as_array() else {
                 continue;
             };
-            let args = Value::Array(args);
-            let case = serde_json::json!({ "fn": f.name, "module": module, "args": args });
+            let mut kwargs = non_empty_kwargs(base).cloned();
+            let perturbed = perturb_args(args, &f.params, &mut pick).or_else(|| {
+                let kwargs = kwargs.as_mut()?.as_object_mut()?;
+                let params: Vec<_> = f
+                    .params
+                    .iter()
+                    .filter(|p| kwargs.contains_key(&p.name))
+                    .cloned()
+                    .collect();
+                let values: Vec<_> = params.iter().map(|p| kwargs[&p.name].clone()).collect();
+                let changed = perturb_args(&values, &params, &mut pick)?;
+                for (p, value) in params.iter().zip(changed) {
+                    kwargs.insert(p.name.clone(), value);
+                }
+                Some(args.clone())
+            });
+            let Some(perturbed) = perturbed else {
+                continue;
+            };
+            let mut case = serde_json::json!({ "fn": f.name, "module": module, "args": perturbed });
+            if let Some(kwargs) = kwargs {
+                case["kwargs"] = kwargs;
+            }
             if seen.insert(case_id(&case)) {
                 cases.push(case);
                 made += 1;
@@ -1421,6 +1474,10 @@ mod tests {
             );
             assert_eq!(
                 perturb_value(&json!(7), &RType::F64, &mut pick),
+                Some(json!(-7.0))
+            );
+            assert_eq!(
+                perturb_value(&json!(7), &RType::Int, &mut pick),
                 Some(json!(-7))
             );
             assert_eq!(
@@ -1640,17 +1697,19 @@ mod tests {
     }
 
     #[test]
-    fn a_non_napi_or_non_ts_unit_is_unsupported_with_a_reason() {
+    fn the_ports_run_end_to_end_are_the_only_ones_supported() {
         use crate::bridge::Kind;
         use crate::lang::Lang;
-        assert!(unsupported(Lang::Ts, Kind::Wasm).is_some());
         assert_eq!(unsupported(Lang::Ts, Kind::Napi), None);
-        let why = unsupported(Lang::Python, Kind::Pyo3).unwrap();
+        assert_eq!(unsupported(Lang::Python, Kind::Pyo3), None);
+        assert!(unsupported(Lang::Ts, Kind::Wasm).is_some());
+        let why = unsupported(Lang::Python, Kind::Ffi).unwrap();
         assert!(
-            why.contains("only tested for TypeScript/JavaScript"),
+            why.contains("only tested for TypeScript/JavaScript napi and Python PyO3"),
             "{why}"
         );
         assert!(why.contains("Python"), "{why}");
+        assert!(why.contains("JSON dispatcher"), "{why}");
     }
 
     #[test]
@@ -1691,5 +1750,174 @@ mod tests {
         let generated = perturbed_cases(recorded, &manifest, &signatures, 1, 7, &mut kwargs_only);
         assert_eq!(generated.len(), 1, "{generated:?}");
         assert_eq!(generated[0]["args"], json!([false]));
+    }
+
+    #[test]
+    fn perturbed_cases_preserves_kwargs_and_perturbs_a_keyword_only_function() {
+        let manifest: Manifest = serde_json::from_value(json!({
+            "schema": "1",
+            "root": ".",
+            "unit": "tag.py",
+            "language": "python",
+            "kind": "pyo3",
+            "crate_name": "tag-rs",
+            "exports": [{
+                "name": "tag",
+                "file": "tag.py",
+                "line": 1,
+                "params": [
+                    { "name": "text", "ts_type": "string", "optional": false, "rest": false },
+                    { "name": "suffix", "ts_type": "string", "optional": true, "rest": false, "keyword_only": true }
+                ],
+                "returns": "string",
+                "is_async": false
+            }]
+        }))
+        .unwrap();
+        let signatures = Signatures::of(&manifest);
+        let recorded = "{\"fn\":\"tag\",\"module\":\"tag.py\",\"args\":[\"hi\"],\"kwargs\":{\"suffix\":\"!\"},\"ok\":\"hi!\"}\n";
+        let mut seen = HashSet::new();
+        let generated = perturbed_cases(recorded, &manifest, &signatures, 1, 7, &mut seen);
+        assert_eq!(generated.len(), 1, "{generated:?}");
+        assert_eq!(generated[0]["fn"], json!("tag"));
+        assert_eq!(
+            generated[0]["kwargs"],
+            json!({ "suffix": "!" }),
+            "keyword binding is preserved"
+        );
+        assert_ne!(
+            generated[0]["args"],
+            json!(["hi"]),
+            "the positional argument was perturbed"
+        );
+    }
+
+    #[test]
+    fn perturbed_cases_skip_a_call_whose_keyword_argument_is_outside_its_parameter() {
+        let manifest: Manifest = serde_json::from_value(json!({
+            "schema": "1",
+            "root": ".",
+            "unit": "tag.py",
+            "language": "python",
+            "kind": "pyo3",
+            "crate_name": "tag-rs",
+            "exports": [{
+                "name": "tag",
+                "file": "tag.py",
+                "line": 1,
+                "params": [
+                    { "name": "text", "ts_type": "string", "optional": false, "rest": false },
+                    { "name": "suffix", "ts_type": "string", "optional": true, "rest": false, "keyword_only": true }
+                ],
+                "returns": "string",
+                "is_async": false
+            }]
+        }))
+        .unwrap();
+        let signatures = Signatures::of(&manifest);
+        let recorded = "{\"fn\":\"tag\",\"module\":\"tag.py\",\"args\":[\"hi\"],\"kwargs\":{\"suffix\":5},\"ok\":null}\n";
+        let generated =
+            perturbed_cases(recorded, &manifest, &signatures, 1, 7, &mut HashSet::new());
+        assert!(generated.is_empty(), "{generated:?}");
+        let fitting = recorded.replace("\"suffix\":5", "\"suffix\":\"!\"");
+        let generated =
+            perturbed_cases(&fitting, &manifest, &signatures, 1, 7, &mut HashSet::new());
+        assert_eq!(generated.len(), 1, "{generated:?}");
+    }
+
+    #[test]
+    fn all_keyword_calls_change_one_named_binding_and_keep_the_others() {
+        let mut manifest: Manifest = serde_json::from_value(json!({
+            "schema": "1", "root": ".", "unit": "tag.py", "language": "python",
+            "kind": "pyo3", "crate_name": "tag-rs",
+            "exports": [{
+                "name": "tag", "file": "tag.py", "line": 1, "params": [],
+                "returns": "string", "is_async": false
+            }]
+        }))
+        .unwrap();
+        for (ty, value, expected) in [
+            ("string", json!("hi"), None),
+            ("number", json!(3), Some(json!(-3.0))),
+            ("int", json!(3), Some(json!(-3))),
+            ("boolean", json!(true), Some(json!(false))),
+        ] {
+            manifest.exports[0].params = vec![
+                Param {
+                    name: "suffix".into(),
+                    keyword_only: true,
+                    ..param("'!'")
+                },
+                Param {
+                    name: "text".into(),
+                    keyword_only: true,
+                    ..param(ty)
+                },
+            ];
+            let signatures = Signatures::of(&manifest);
+            let base = json!({ "fn": "tag", "args": [], "kwargs": { "text": value, "suffix": "!", "extra": 9 } });
+            let mut seen = HashSet::from([case_id(&base)]);
+            let generated =
+                perturbed_cases(&base.to_string(), &manifest, &signatures, 1, 7, &mut seen);
+            assert_eq!(generated.len(), 1, "{ty}: {generated:?}");
+            let case = &generated[0];
+            assert_eq!(case["fn"], "tag");
+            assert_eq!(case["args"], json!([]));
+            assert_eq!(case["kwargs"].as_object().unwrap().len(), 3);
+            assert_eq!(case["kwargs"]["suffix"], "!");
+            assert_eq!(case["kwargs"]["extra"], 9);
+            assert_ne!(case["kwargs"]["text"], value);
+            if let Some(expected) = expected {
+                assert_eq!(case["kwargs"]["text"], expected);
+            }
+            let mut blocked = HashSet::from([case_id(case)]);
+            // These types have exactly one sign/boolean perturbation.
+            if ty != "string" {
+                assert!(
+                    perturbed_cases(
+                        &base.to_string(),
+                        &manifest,
+                        &signatures,
+                        1,
+                        7,
+                        &mut blocked
+                    )
+                    .is_empty()
+                );
+            }
+        }
+        for p in [
+            param("'hi'"),
+            param("Opts"),
+            Param {
+                rest: true,
+                ..param("string")
+            },
+        ] {
+            manifest.exports[0].params = vec![Param {
+                name: "text".into(),
+                keyword_only: true,
+                ..p
+            }];
+            let signatures = Signatures::of(&manifest);
+            for kwargs in [
+                json!({}),
+                json!({ "unknown": "hi" }),
+                json!({ "text": "hi" }),
+            ] {
+                let base = json!({ "fn": "tag", "args": [], "kwargs": kwargs });
+                assert!(
+                    perturbed_cases(
+                        &base.to_string(),
+                        &manifest,
+                        &signatures,
+                        1,
+                        7,
+                        &mut HashSet::new()
+                    )
+                    .is_empty()
+                );
+            }
+        }
     }
 }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `gate`'s `held-out` check runs for Python PyO3 ports, not only TypeScript/JavaScript napi
+  ones: a Python port that matches every recorded case and differs on other inputs now fails
+  `gate`, and `selftest` catches its two Python rows that only `fuzz` used to find (#1094).
+  Recordings with only keyword arguments also receive perturbed inputs.
 - `analyze --whole-app` no longer asks a decision for a Python test, build or lint tool that no
   unit imports (`pytest-cov`, `setuptools`, `wheel`, `coverage`, `tox`, `ruff`... from a dev
   `requirements.txt`): the crate table marks the tooling row with `tooling = true`, and such a

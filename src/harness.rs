@@ -3531,8 +3531,6 @@ fn unknown_class(manifest: &Manifest, class: &str) -> String {
     }
 }
 
-/// Python keyword-only parameters (after `*`) are passed by name: they move from `args` into
-/// `kwargs`, and an omitted (`undefined`) one is left out.
 /// Integral float arguments of `number` parameters, as ints.
 fn intify(params: &[crate::ts::exports::Param], args: &mut Value) {
     let Some(items) = args.as_array_mut() else {
@@ -3550,6 +3548,8 @@ fn intify(params: &[crate::ts::exports::Param], args: &mut Value) {
     }
 }
 
+/// Python keyword-only parameters (after `*`) are passed by name: they move from `args` into
+/// `kwargs`, and an omitted (`undefined`) one is left out.
 fn split_keyword_only(params: &[crate::ts::exports::Param], case: &mut Value) {
     if !params.iter().any(|p| p.keyword_only) {
         return;
