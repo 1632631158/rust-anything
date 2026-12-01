@@ -22,6 +22,66 @@ use crate::walk::Canonical;
 
 /// Captured calls kept per function: enough to cover a test suite, small enough to record.
 const PER_FUNCTION: usize = 1000;
+
+/// A stable hash of one captured line, used to recognise a repeat without keeping the line.
+fn seen_key(line: &str) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in line.as_bytes() {
+        h ^= u64::from(*b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    h
+}
+
+/// A deterministic 64-bit hash of a function name, so a capture is reproducible: the same run keeps
+/// the same sample.
+fn seed_of(name: &str) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in name.bytes() {
+        h ^= u64::from(b);
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    h
+}
+
+fn splitmix64(x: u64) -> u64 {
+    let mut z = x.wrapping_add(0x9E37_79B9_7F4A_7C15);
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+/// The distinct calls kept for one function: a reservoir over the whole run, not the first
+/// `PER_FUNCTION`. Keeping the first N records one data source when a workload walks them in order
+/// (issue #1071: 1,000 calls, all from one source, caught 0 of 12 planted bugs).
+struct Reservoir {
+    seed: u64,
+    seen: u64,
+    slots: Vec<String>,
+}
+
+impl Reservoir {
+    fn new(name: &str) -> Self {
+        Self {
+            seed: seed_of(name),
+            seen: 0,
+            slots: Vec::new(),
+        }
+    }
+
+    fn offer(&mut self, line: &str) {
+        self.seen += 1;
+        if self.slots.len() < PER_FUNCTION {
+            self.slots.push(line.to_string());
+            return;
+        }
+        // The `seen`-th call replaces a random slot with probability `PER_FUNCTION / seen`.
+        let pick = splitmix64(self.seed ^ self.seen) % self.seen;
+        if (pick as usize) < PER_FUNCTION {
+            self.slots[pick as usize] = line.to_string();
+        }
+    }
+}
 pub const TEST_INPUTS: &str = "test-inputs.jsonl";
 const BACKUP: &str = ".rust-anything-backup";
 /// Why `record --sandbox` refuses `--from-tests`.
@@ -179,32 +239,54 @@ pub fn capture(crate_dir: &Path, command: &[String]) -> Result<Capture> {
     }
     .with_context(|| format!("running `{}`", command.join(" ")))?;
 
-    let text = std::fs::read_to_string(&raw).unwrap_or_default();
+    // Read the capture line by line: a long run writes one line per call, and loading a million of
+    // them at once is gigabytes (review of #1104). `seen` holds a hash of each distinct line rather
+    // than the line itself, so the de-duplication set stays 8 bytes per call.
+    let reader: Box<dyn std::io::BufRead> = match std::fs::File::open(&raw) {
+        Ok(file) => Box::new(std::io::BufReader::new(file)),
+        // The run wrote nothing: no calls to sample.
+        Err(_) => Box::new(std::io::BufReader::new(std::io::empty())),
+    };
     let exported: HashSet<&str> = m.exports.iter().map(|f| f.name.as_str()).collect();
-    let mut seen = HashSet::new();
-    let mut per_function: BTreeMap<String, usize> = BTreeMap::new();
-    let mut out = String::new();
-    for line in text.lines() {
+    let mut seen: HashSet<u64> = HashSet::new();
+    let mut reservoirs: BTreeMap<String, Reservoir> = BTreeMap::new();
+    for line in std::io::BufRead::lines(reader) {
+        // A line that is not UTF-8 is skipped: `read_line` has already consumed it. Any other read
+        // error ends the capture: `Lines` would keep returning the same failure, and a half-read
+        // file is not a sample (review of #1104).
+        let line = match line {
+            Ok(line) => line,
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => continue,
+            Err(_) => break,
+        };
+        let line = line.as_str();
         let Ok(call) = serde_json::from_str::<Value>(line) else {
             continue;
         };
         let Some(name) = call["fn"].as_str() else {
             continue;
         };
-        if !exported.contains(name) || !call["args"].is_array() || !seen.insert(line.to_string()) {
+        if !exported.contains(name) || !call["args"].is_array() || !seen.insert(seen_key(line)) {
             continue;
         }
-        let n = per_function.entry(name.to_string()).or_default();
-        if *n >= PER_FUNCTION {
-            continue;
+        reservoirs
+            .entry(name.to_string())
+            .or_insert_with(|| Reservoir::new(name))
+            .offer(line);
+    }
+    // Sorted by function name, so the file does not depend on the order the capture wrote them.
+    let mut out = String::new();
+    let mut per_function: BTreeMap<String, usize> = BTreeMap::new();
+    for (name, reservoir) in reservoirs {
+        per_function.insert(name, reservoir.slots.len());
+        for line in reservoir.slots {
+            out.push_str(&line);
+            out.push('\n');
         }
-        *n += 1;
-        out.push_str(line);
-        out.push('\n');
     }
     let inputs = run_dir.join(format!("test-inputs.{run_id}.jsonl"));
     let mut inputs_guard = RemoveFileOnDrop::new(inputs.clone());
-    std::fs::write(&inputs, &out).with_context(|| format!("writing {}", inputs.display()))?;
+    std::fs::write(&inputs, out).with_context(|| format!("writing {}", inputs.display()))?;
     inputs_guard.disarm();
     Ok(Capture {
         inputs,
@@ -395,18 +477,14 @@ const JS_CAPTURE: &str = r#"// rust-anything record --from-tests: removed when t
 {
   const __raFs = globalThis.process?.getBuiltinModule?.('node:fs')
   const __raOut = globalThis.process?.env?.RUST_ANYTHING_CAPTURE
-  const __raCount = new globalThis.Map()
   // The built-in name of a typed array, which a subclass cannot change.
   const __raTypedName = globalThis.Object.getOwnPropertyDescriptor(globalThis.Object.getPrototypeOf(globalThis.Uint8Array.prototype), globalThis.Symbol.toStringTag).get
 __CODEC__
   const __raWrap = (name, orig) => {
     if (!__raFs || !__raOut || typeof orig !== 'function') return orig
     const wrapped = function (...args) {
-      const n = __raCount.get(name) ?? 0
-      if (n < 5000) {
-        __raCount.set(name, n + 1)
-        try { __raFs.appendFileSync(__raOut, globalThis.JSON.stringify({ fn: name, args: globalThis.Array.from(args, a => __raEnc(a)) }) + '\n') } catch {}
-      }
+      // Every call is written; the reservoir in `record` keeps the sample (issue #1071).
+      try { __raFs.appendFileSync(__raOut, globalThis.JSON.stringify({ fn: name, args: globalThis.Array.from(args, a => __raEnc(a)) }) + '\n') } catch {}
       return new.target ? globalThis.Reflect.construct(orig, args, new.target) : orig.apply(this, args)
     }
     if (typeof exports === 'object' && exports !== null) {
@@ -512,9 +590,6 @@ BIG = 2 ** 53
 const PY_HOOK_TAIL: &str = r#"
 _OUT = os.environ.get("RUST_ANYTHING_CAPTURE")
 _WANT = json.loads(os.environ.get("RUST_ANYTHING_CAPTURE_FUNCS") or "{}")
-_COUNT = {}
-
-
 def _wrap(name, orig):
     try:
         sig = inspect.signature(orig)
@@ -523,8 +598,9 @@ def _wrap(name, orig):
 
     @functools.wraps(orig)
     def wrapped(*args, **kwargs):
-        n = _COUNT.get(name, 0)
-        if n < 5000 and sig is not None:
+        # Every call is written: the reservoir in `record` decides what to keep, so a workload that
+        # walks one source after another still samples the later ones (issue #1071).
+        if sig is not None:
             try:
                 bound = sig.bind(*args, **kwargs)
                 case = {"fn": name, "args": enc(list(bound.args))}
@@ -534,7 +610,6 @@ def _wrap(name, orig):
                 line = json.dumps(case, ensure_ascii=False, allow_nan=False)
                 with open(_OUT, "a", encoding="utf-8") as f:
                     f.write(line + "\n")
-                _COUNT[name] = n + 1
             except Exception:
                 pass
         return orig(*args, **kwargs)
@@ -729,6 +804,52 @@ mod tests {
         assert_eq!(read(&path), LIB);
         assert!(!backup_of(&path).exists());
         let _ = std::fs::remove_dir_all(m.root);
+    }
+
+    #[test]
+    fn the_reservoir_keeps_a_sample_of_the_whole_run() {
+        // Issue #1071: the first 1,000 calls of a function that walks one source after another all
+        // came from the first source. A reservoir keeps the sample spread over the run.
+        let mut r = Reservoir::new("translate");
+        for i in 0..PER_FUNCTION {
+            r.offer(&format!("{{\"fn\":\"translate\",\"args\":[{i}]}}"));
+        }
+        assert_eq!(r.slots.len(), PER_FUNCTION, "the reservoir fills first");
+        // Everything after the fill is a candidate for replacement.
+        for i in PER_FUNCTION..(PER_FUNCTION * 4) {
+            r.offer(&format!("{{\"fn\":\"translate\",\"args\":[{i}]}}"));
+        }
+        assert_eq!(r.slots.len(), PER_FUNCTION, "and never grows");
+        let kept: Vec<usize> = r
+            .slots
+            .iter()
+            .filter_map(|l| {
+                l.split_once("args\":[")
+                    .and_then(|(_, rest)| rest.split(']').next())
+            })
+            .filter_map(|n| n.parse().ok())
+            .collect();
+        assert_eq!(kept.len(), PER_FUNCTION);
+        let late = kept.iter().filter(|i| **i >= PER_FUNCTION).count();
+        // Three quarters of the run is after the fill, so most of the sample has to come from there:
+        // keeping the first N would give 0.
+        assert!(
+            late > PER_FUNCTION / 2,
+            "{late} of {} came from the tail",
+            kept.len()
+        );
+    }
+
+    #[test]
+    fn the_reservoir_is_reproducible_for_the_same_function() {
+        let draw = || {
+            let mut r = Reservoir::new("slug");
+            for i in 0..(PER_FUNCTION * 2) {
+                r.offer(&format!("{i}"));
+            }
+            r.slots
+        };
+        assert_eq!(draw(), draw(), "the same name keeps the same sample");
     }
 
     /// `CODEC_JS` and the capture hook's copy of its `enc` must not drift apart in silence.
