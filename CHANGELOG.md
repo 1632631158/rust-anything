@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The generated `pyconv.rs` passes clippy 1.98 (`as_chunks` instead of `chunks_exact(2)` for the
+  UTF-16 units of a string with lone surrogates), so `gate` no longer fails a Python port on
+  generated code; a test runs `clippy -D warnings` on a bridged PyO3 crate (#1132).
 - `analyze` no longer counts Python `%` string formatting (`"x=%s" % x`, implicitly joined
   literals, bytes, in parentheses) as "Division and modulo": only a `%` whose left side may be a
   number is. On jmespath.py the 31 false hits are gone and the readiness of `jmespath/` goes from
