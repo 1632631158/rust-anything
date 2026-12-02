@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- PyO3 bindings convert large structured values faster (#1072). A result is turned into Python
+  objects while it is taken apart, so it is freed as it goes instead of in a second pass over
+  the whole tree, and tuples are filled in place. Arguments no longer copy each value twice:
+  `json!` re-serialized every list, tuple, set and instance's fields put into a marker, and a
+  dict cloned each value to keep a `$dict` fallback. A tokenizer returning 1.09M tuples from a
+  3.9 MB string: converting the result went from 205 ms to 142 ms and the call from 374 ms to
+  275 ms (the original takes 413 ms on Python 3.9); passing those tuples back as an argument went
+  from 290 ms to 195 ms, and a 200k-entry nested dict from 455 ms to 140 ms. Ports and what
+  `diff` compares are unchanged; the rest of the cost is the port building `serde_json::Value`s
+  and Python creating its objects.
 - `record --messages` holds a unit's errors to their message as well as their class: saved with
   the crate (`rust-anything.json`, and `recorded-from.json`, so turning it off by hand fails the
   recording), and `diff` and `gate` follow it in every driver (TS/JS, Python, Java and Kotlin,
