@@ -53,6 +53,8 @@
   unit imports (`pytest-cov`, `setuptools`, `wheel`, `coverage`, `tox`, `ruff`... from a dev
   `requirements.txt`): the crate table marks the tooling row with `tooling = true`, and such a
   dependency is still listed. jmespath.py went from five dependency decisions to one (#1136).
+- `app record` keeps its lock under `rust/.app-record/`, ignored by Git. Recording a Node,
+  Python or Go app no longer creates a top-level `target/` folder in the original (#1165).
 - `app record` on a lifted app rewrites `rust/app/tests/app_cases.rs` with the skips the new
   recording needs: the list `app lift` chose stayed as it was, so cases recorded after the lift
   that trycmd cannot check failed `cargo test` while `app replay` passed them (#1145).
