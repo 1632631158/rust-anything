@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `app record --normalize name=regex` refuses, before it runs the app, a pattern that matches the
+  empty string (`id=`, as from an unset `$PATTERN`, or `id=\d*`), an empty name (`=abc`) and the
+  name of a built-in normalizer (`timestamps=x`). Before, the pattern was saved as given and
+  matched at every position, so every output was recorded with `[..]` between its characters and
+  the original failed its own recording (#1205, #1220 by @Alkhanizi-hashem).
 - `rules` and every agent prompt now read a rule in `RULES.md` whole when it was written by hand:
   an indented line under a bullet continues it, `* ` bullets count like `- `, and whitespace is
   collapsed as `--add` collapses it. Before, a wrapped rule was cut at its first line, a `* `
