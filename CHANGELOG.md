@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A `known-diffs.jsonl` that is not UTF-8, such as the UTF-16 file Windows PowerShell 5's `>` and
+  `Out-File` write, now stops `diff`, `gate`, `enable`, `card` and `report` with an error that
+  names the file. Before, it read as an empty list, so its entries were dropped without a word
+  (#1202, #1221 by @ifaizk5).
+
 ## 5.1.1 (2026-12-02)
 
 - `fuzz --generator` fails, naming the command and the seed, when the generator prints no input
