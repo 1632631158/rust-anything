@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `record --messages` holds a unit's errors to their message as well as their class: saved with
+  the crate (`rust-anything.json`, and `recorded-from.json`, so turning it off by hand fails the
+  recording), and `diff` and `gate` follow it in every driver (TS/JS, Python, Java and Kotlin,
+  Ruby, PHP, C#, PowerShell, and `--batch` index checks). Off by default; then, when the
+  recording holds errors, the verdict says `error messages not compared: N recorded errors
+  checked by class only`, and `comparison` in `--json` carries `messages` and
+  `unchecked_messages`. `--no-messages` saves the opposite; also a `messages` parameter of the
+  MCP `record` tool. Before, a port that threw the right class with the wrong message passed
+  (#1073).
 - A Python `str` holding a lone surrogate (from `errors="surrogateescape"`) where the port takes a
   Rust `String` is refused by name: `TypeError: argument 'a': str holds a lone surrogate, which a
   Rust String cannot hold`, for a top-level `str`, `str | None` and `list[str]` parameter, a
