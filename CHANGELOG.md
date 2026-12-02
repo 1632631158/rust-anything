@@ -412,6 +412,11 @@
   other in linear time: each `$object` wrap used to shift everything written after it, so a deep
   tree of single-key `$map`-like objects cost the square of its depth on every call (#1095,
   #1102 by @orshih6).
+- The commands a message tells you to run quote their paths where a shell would split or change
+  them: `bridge`'s `record`/`build`/`diff` line, `profile`'s `bridge` advice, and the fixes
+  `gate`, `diff`, `record`, `package`, `app shadow` and the MCP errors suggest no longer break on
+  a folder with a space when pasted. Windows hints use PowerShell syntax and select POSIX quotes in Git Bash.
+  Ordinary folders with spaces also work at a Windows command prompt.
 - `diff`, `gate`, `enable`, `go` and `library replay` now check custom batch indexes
   (`port::<Fn>Index`) against the crate's recorded cases instead of testing only the per-item
   exports. When a crate defines a custom `<Fn>Index`, `rust-anything` groups the recorded cases by

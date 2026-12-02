@@ -1938,7 +1938,7 @@ fn run() -> Result<ExitCode> {
                 say!(
                     "{}=original (or RUST_ANYTHING_MODE=old) runs the original for one run; `rust-anything disable {}` removes the block.",
                     on.switch,
-                    crate_dir.display()
+                    rust_anything::app::cli_path(&crate_dir)
                 );
             }
         }
@@ -2555,7 +2555,7 @@ fn run_app(command: AppCmd) -> Result<ExitCode> {
                     say!(
                         "Kept: {} (`rust-anything app record --inputs {}` makes them cases)",
                         inputs.display(),
-                        inputs.display()
+                        rust_anything::app::cli_path(inputs)
                     );
                 }
             }
@@ -2617,17 +2617,17 @@ fn run_app(command: AppCmd) -> Result<ExitCode> {
                 if !outcome.api.is_empty() {
                     say!(
                         "Every export is still only in the original. After a unit's crate (from `bridge`) passes gate: rust-anything app wire {} <unit crate>",
-                        repo.display()
+                        rust_anything::app::cli_path(&repo)
                     );
                 } else if outcome.routes.is_empty() {
                     say!(
                         "Every command runs the original. After a unit passes gate: rust-anything app wire {} <unit> --command <name>",
-                        repo.display()
+                        rust_anything::app::cli_path(&repo)
                     );
                 } else {
                     say!(
                         "Every request goes to the original. After a unit passes gate: rust-anything app wire {} <unit> --route 'GET /path/{{param}}'",
-                        repo.display()
+                        rust_anything::app::cli_path(&repo)
                     );
                 }
             }
@@ -3006,9 +3006,17 @@ mod tests {
             ),
             "No port rules yet in tests/fixtures/mini/rust/RULES.md. Add one with `rust-anything rules tests/fixtures/mini --add \"...\"`."
         );
+        // Single quotes for POSIX shells, double quotes on Windows, where cmd takes no others.
+        let quoted = if cfg!(windows) && std::env::var_os("MSYSTEM").is_none() {
+            "\"my repo\""
+        } else {
+            "'my repo'"
+        };
         assert_eq!(
             rules_empty_hint(Path::new("my repo"), Path::new("my repo/rust/RULES.md")),
-            "No port rules yet in my repo/rust/RULES.md. Add one with `rust-anything rules 'my repo' --add \"...\"`."
+            format!(
+                "No port rules yet in my repo/rust/RULES.md. Add one with `rust-anything rules {quoted} --add \"...\"`."
+            )
         );
     }
 }
