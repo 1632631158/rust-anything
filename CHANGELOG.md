@@ -103,6 +103,10 @@
   included (`:save!` names `save!`, not `save`; `:+` and `:[]=` stay listed); before,
   `:soundex_str` also matched `soundex` as a substring, so the export was listed twice (found
   porting the `text` gem's `soundex.rb`, by @cfreyes7).
+- Kotlin: a call of `HashMap(...)`, `HashSet(...)`, `hashMapOf(...)` or `hashSetOf(...)` is a hash
+  iteration order risk, with no import needed, and only `java.util.HashMap`/`HashSet` and
+  `kotlin.collections.HashMap`/`HashSet` imports count. Before, only an import line was read, so
+  `hashSetOf()` went unseen while `import java.util.LinkedHashMap` was reported (#1254 by @jakalijey).
 - The website's Shadow page names Kotlin with Java and says what PHP, C#, PowerShell and Swift do
   instead of a shadow module, and the Analyze page says which languages `profile` runs and the
   profiler to use for the others. `tests/skill.rs` checks both pages (#1267 by @jakalijey).
