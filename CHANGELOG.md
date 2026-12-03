@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The website's Coverage and Gate pages say `record` measures lines for Python too, and that gate's
+  `coverage` check fails for an export with no recorded case unless it is waived; the line count
+  stays information only (#1263 by @jakalijey).
 - The website's agent setup and quick start pages name OpenCode with the other four agents, the
   "Works with" table has an OpenCode row, and the MCP server paragraph names every tool
   `rust-anything mcp` lists, which `tests/skill.rs` now checks (#1264 by @jakalijey).
