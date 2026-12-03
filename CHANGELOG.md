@@ -74,6 +74,10 @@
   collapsed as `--add` collapses it. Before, a wrapped rule was cut at its first line, a `* `
   rule was dropped, and `--add` of a rule written with two spaces added it a second time
   (#1192, #1225 by @ifaizk5).
+- `analyze --lang` for a language the folder lacks says so once and ends with the fix, such as
+  `drop --lang, or pass --lang ts`, with the `--lang` value of the language it found. Before, it
+  repeated the mixed-folder warning, whose advice was to pass `--lang` (#1206, #1229 by
+  @XiaoBinGan).
 - `app front-door` names the folder it read as a library when it finds no exports. It shows how to
   record a CLI or server first and asks library users to check the root folder (#1194, #1222 by
   @Plastic-time).
