@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `llms.txt` and the "What is rust-anything" page name all eleven languages, split into Verified
+  and Tested as the README does, with no "preview", and the page lists OpenCode with the other
+  agents (#1266 by @jakalijey).
 - Java `record`, `diff` and the other commands that compile the driver pass javac the source
   files in an argument file instead of on the command line, so a project with hundreds of
   sources no longer fails on Windows with `os error 206` (#1292 by @jakalijey).
