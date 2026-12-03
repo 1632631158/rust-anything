@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `doctor --json` has a top-level `"ok"` that matches the exit code, and the text verdict names the
+  required checks that failed (`Something required is missing: Claude Code mcp, Claude Code skill.`)
+  instead of listing cargo, the MCP server and agent setup whichever one failed (#1262 by @jakalijey).
 - `gate` refuses `--held-out-seed` together with `--held-out-cases 0` before running any check
   (the MCP `gate` tool too), instead of passing and ignoring the seed, and `--held-out-cases 0`
   says the check is off once, in its `held-out` row, not also in a note above the table (#1250 by
