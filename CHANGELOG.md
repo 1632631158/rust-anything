@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `diff` no longer calls a library stale on a file system that keeps only whole seconds (a crate
+  on a Windows drive under WSL): a library dated on a whole second is compared with the sources
+  by seconds, so the `Cargo.lock` its build wrote earlier in that second is not newer (#1293 by
+  @jakalijey).
 - Java: a string with a lone UTF-16 surrogate (such as `substring` cutting an emoji in half) is
   now written as `{"$utf16": [code units]}`, as the other languages do, and the driver accepts
   that marker as a `String` argument. Before, the driver wrote `\ud83d` on its own, which a strict
