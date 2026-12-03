@@ -223,6 +223,9 @@
   (#1337 by @jakalijey).
   from one JVM start to the next. `List.of`, `Collectors.toList`, and a `toMap` or `groupingBy`
   given a `TreeMap` or `LinkedHashMap` supplier are not (#1343 by @jakalijey).
+- TS/JS: `process.hrtime()`, `process.hrtime.bigint()` and `crypto.randomInt()` count as reading
+  the clock or randomness in `analyze` and `bridge`, and `analyze` now counts `crypto.randomBytes()`
+  too, which only `bridge` did (#1376 by @jakalijey).
 - C: `random`, `arc4random`, `arc4random_uniform`, `arc4random_buf`, `drand48`, `erand48`,
   `lrand48`, `nrand48`, `mrand48`, `jrand48` and `rand_r` count as reading randomness, as `rand`
   already did, in `analyze` and `bridge` (#1372 by @jakalijey).
