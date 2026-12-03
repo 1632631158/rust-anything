@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `app drift` lists a case whose recording was edited, marked skipped or removed under "Recording
+  changed" (verdict `recording edited`, `recording skipped` or `recording removed`, and `recording`
+  in `--json`), not as "original changed": it says to record again or restore the files, and
+  `drifted` stays true (#1258 by @jakalijey).
 - When cases do not answer, `app record` says "The 1 that did is written" for one case, and says
   "the cases recorded before were kept" only when the folder had a recording before this run
   (#1259 by @jakalijey).

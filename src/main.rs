@@ -3021,6 +3021,7 @@ fn run_app(command: AppCmd) -> Result<ExitCode> {
                 );
                 for (title, list) in [
                     ("Changed upstream", &outcome.changed),
+                    ("Recording changed", &outcome.recording),
                     ("Port failures", &outcome.failing),
                 ] {
                     if !list.is_empty() {
