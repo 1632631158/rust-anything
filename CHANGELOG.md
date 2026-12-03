@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- On Linux, checking whether a port is free no longer opens a listener. While another thread was
+  starting a process, such a listener could stay open after the check, so the server then started
+  on that port failed with `Address already in use`, or a client got `Connection reset by peer`
+  (#1239).
 - `analyze` no longer reports "Hash iteration order" for a Python set that is tested where it
   is written (`c in {'a', 'b'}`, `c not in set(x)`): no code can see its order. A set held by a
   name is reported as before (#1235).
