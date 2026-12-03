@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Java: a string with a lone UTF-16 surrogate (such as `substring` cutting an emoji in half) is
+  now written as `{"$utf16": [code units]}`, as the other languages do, and the driver accepts
+  that marker as a `String` argument. Before, the driver wrote `\ud83d` on its own, which a strict
+  JSON reader refuses, so `record` ended with `unexpected end of hex escape` and `diff` and
+  `gate` could not read the recording back. This covers a `String`, a `char`, and values inside
+  lists and maps (Kotlin and Android use the same driver). An exception message and a map key
+  stay text, with a lone surrogate replaced by U+FFFD. A recording made before this change still
+  holds the old escapes: record it again (#1291).
 - Ruby: a crate bridged without `--batch` passes `gate`'s clippy check. The generated `src/lib.rs`
   imported magnus's `Object` and `method`, which only the batch classes use, so clippy with
   `-D warnings` failed on `unused imports: Object and method` in generated code the port's author
