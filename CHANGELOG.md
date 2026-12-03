@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Go: a `range` is a hash iteration order risk only over a map literal, a `maps.` call or a name
+  declared as a map. Before, any operand with `map` in its text counted, so ranging over a slice
+  named `bitmap`, `roadmap` or `mapping` was reported as a high-severity risk (#1255 by @jakalijey).
 - C#: `DateTimeOffset.Now` and `DateTimeOffset.UtcNow` count as reading the clock, as `DateTime.Now`
   does. Before, a function that read the clock through `DateTimeOffset` was bridged as pure, and its
   one recorded case was one moment that `diff` never matched again (#1256 by @jakalijey).
