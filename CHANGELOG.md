@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `map --help` and `docs/how-it-works.md` say that `map --check` also exits 1 when a recording
+  cannot be trusted (fingerprint missing, cases edited, removed or dropped), not only when an
+  original changed (#1252 by @jakalijey).
 - `fuzz` ends its list of mismatches with `- ... and N more` when more cases failed than it shows,
   as `app replay` does. Before, the first 20 read as all of them (#1261 by @jakalijey).
 - Go: a `range` is a hash iteration order risk only over a map literal, a `maps.` call or a name
