@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `package` takes `-o` for `--out`, as `analyze` and `bridge` do. Before, `package -o dir` was
+  refused as an unknown argument (#1249 by @jakalijey).
 - PHP, Swift and C: when a unit has functions that stay in the original language (a variadic one,
   one with a pointer parameter, one named with `--keep`), the cut-over advice names them and says
   to move them out of the original file first: in the crate's README and the wrapper's header for
