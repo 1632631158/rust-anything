@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `obligations --evidence` ends with `1 of 3 obligations has no recorded case` for a single
+  one. With no obligations at all, it and `app record` say that none were listed and point to
+  `rust-anything obligations` for the families it could not enumerate, instead of `0 of 0`, which
+  read like a pass; the extra blank line before that line is gone (#1374).
 - The `Arguments:` line of `drift-report.md` stays one code span when an argument holds a
   backtick: it opens and closes with more backticks than any run inside, as CommonMark asks, where
   a single backtick used to end the span early (#1323).
