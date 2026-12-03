@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `app record --timeout` help and the MCP `app_record` tool say the timeout is saved with the cases
+  and kept by a later record, 30 seconds unless it was changed, instead of "default 30" (#1251 by
+  @jakalijey).
 - `doctor --json` has a top-level `"ok"` that matches the exit code, and the text verdict names the
   required checks that failed (`Something required is missing: Claude Code mcp, Claude Code skill.`)
   instead of listing cargo, the MCP server and agent setup whichever one failed (#1262 by @jakalijey).
