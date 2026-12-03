@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `analyze` no longer reports "Hash iteration order" for a Python set that is tested where it
+  is written (`c in {'a', 'b'}`, `c not in set(x)`): no code can see its order. A set held by a
+  name is reported as before (#1235).
 - `bridge --as-json` explains its TS/JS scope when used on another language. The CLI and MCP help
   name that scope as well (#1201, #1226 by @Plastic-time).
 - `app drift` lists a case whose recording was edited, marked skipped or removed under "Recording
