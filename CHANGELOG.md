@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `gate` refuses `--held-out-seed` together with `--held-out-cases 0` before running any check
+  (the MCP `gate` tool too), instead of passing and ignoring the seed, and `--held-out-cases 0`
+  says the check is off once, in its `held-out` row, not also in a note above the table (#1250 by
+  @jakalijey).
 - The website's Coverage and Gate pages say `record` measures lines for Python too, and that gate's
   `coverage` check fails for an export with no recorded case unless it is waived; the line count
   stays information only (#1263 by @jakalijey).
