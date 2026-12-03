@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The website's agent setup and quick start pages name OpenCode with the other four agents, the
+  "Works with" table has an OpenCode row, and the MCP server paragraph names every tool
+  `rust-anything mcp` lists, which `tests/skill.rs` now checks (#1264 by @jakalijey).
 - `llms.txt` and the "What is rust-anything" page name all eleven languages, split into Verified
   and Tested as the README does, with no "preview", and the page lists OpenCode with the other
   agents (#1266 by @jakalijey).
