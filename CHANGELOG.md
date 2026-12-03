@@ -81,6 +81,9 @@
 - `app front-door` names the folder it read as a library when it finds no exports. It shows how to
   record a CLI or server first and asks library users to check the root folder (#1194, #1222 by
   @Plastic-time).
+- The English language overview lists all eleven supported languages. The PHP and C# pages
+  describe unit bridges and the overview lists the verified runs for both (#1196, #1230 by
+  @Plastic-time).
 - A `known-diffs.jsonl` that is not UTF-8, such as the UTF-16 file Windows PowerShell 5's `>` and
   `Out-File` write, now stops `diff`, `gate`, `enable`, `card` and `report` with an error that
   names the file. Before, it read as an empty list, so its entries were dropped without a word
