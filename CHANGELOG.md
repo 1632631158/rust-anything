@@ -96,6 +96,10 @@
   included (`:save!` names `save!`, not `save`; `:+` and `:[]=` stay listed); before,
   `:soundex_str` also matched `soundex` as a substring, so the export was listed twice (found
   porting the `text` gem's `soundex.rb`, by @cfreyes7).
+- Every `app` subcommand, `spec`, `map` and the `obligations` commands say `no folder <path>` for a
+  folder that does not exist, with no operating system error after it, as `analyze` does. They
+  check through `walk::resolve_root`, so a folder that exists but cannot be read is no longer
+  called missing (#1248 by @jakalijey).
 - Java: the wrapper and shadow classes import `ArrayList`, `LinkedList`, `HashMap`, `LinkedHashMap`,
   `TreeMap`, `OptionalInt`, `OptionalLong` and `OptionalDouble` when a signature uses them. Before,
   `bridge` accepted those types and generated a wrapper `javac` refused (#1253 by @jakalijey).
