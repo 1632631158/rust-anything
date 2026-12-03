@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The website home page lists Swift: in the language grid (Tested), the hero animation's "also"
+  line, the page description and the languages without batches, and the stat says 11 languages
+  (#1265 by @jakalijey).
 - `map --help` and `docs/how-it-works.md` say that `map --check` also exits 1 when a recording
   cannot be trusted (fingerprint missing, cases edited, removed or dropped), not only when an
   original changed (#1252 by @jakalijey).
