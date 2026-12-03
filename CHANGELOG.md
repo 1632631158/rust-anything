@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- PHP, Swift and C: when a unit has functions that stay in the original language (a variadic one,
+  one with a pointer parameter, one named with `--keep`), the cut-over advice names them and says
+  to move them out of the original file first: in the crate's README and the wrapper's header for
+  PHP and Swift, in the `shadow` refusal, and in what `bridge` prints for C. Before, the advice
+  was to load the wrapper (or link the library) in place of the original, which also removed the
+  kept functions from the app: PHP failed with `Call to undefined function`, Swift did not compile
+  and C did not link (#1198, #1240 by @boracomet).
 - On Linux, checking whether a port is free no longer opens a listener. While another thread was
   starting a process, such a listener could stay open after the check, so the server then started
   on that port failed with `Address already in use`, or a client got `Connection reset by peer`
