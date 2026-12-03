@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- When cases do not answer, `app record` says "The 1 that did is written" for one case, and says
+  "the cases recorded before were kept" only when the folder had a recording before this run
+  (#1259 by @jakalijey).
 - `app record --timeout` help and the MCP `app_record` tool say the timeout is saved with the cases
   and kept by a later record, 30 seconds unless it was changed, instead of "default 30" (#1251 by
   @jakalijey).
