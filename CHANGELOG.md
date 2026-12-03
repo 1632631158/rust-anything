@@ -85,6 +85,13 @@
   run talks to it; the two answers then differed everywhere and the case was saved as `[..]`,
   which accepts any one-line body. A body that is random by design records with
   `--normalize name=regex` for the part that changes (#1268, reported by @AyhamJo7).
+- The MCP server (`rust-anything mcp`) speaks protocol revision 2026-07-28 alongside the
+  `initialize` handshake. It answers `server/discover` with the versions it supports, and a
+  request that carries `io.modelcontextprotocol/protocolVersion` in `_meta` is served without
+  `initialize`: its result has `resultType`, the server's name in `_meta`, and `ttlMs` and
+  `cacheScope` on lists. A version it does not speak gets error `-32022` with the supported
+  versions, and a missing `_meta` field gets `-32602`. Clients that send `initialize` still
+  negotiate 2025-06-18, 2025-03-26 or 2024-11-05 as before (#1247, reported by @bbudiono).
 - Ruby: a crate bridged without `--batch` passes `gate`'s clippy check. The generated `src/lib.rs`
   imported magnus's `Object` and `method`, which only the batch classes use, so clippy with
   `-D warnings` failed on `unused imports: Object and method` in generated code the port's author
