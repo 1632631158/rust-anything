@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The `Arguments:` line of `drift-report.md` stays one code span when an argument holds a
+  backtick: it opens and closes with more backticks than any run inside, as CommonMark asks, where
+  a single backtick used to end the span early (#1323).
 - `setup --dry-run` and `setup --remove --dry-run` list each file as `would add`, `would update` or
   `would remove`, instead of `added`, `updated` or `removed` as if it had been written; the real
   run and `--json` are unchanged (#1371).
