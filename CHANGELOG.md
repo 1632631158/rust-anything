@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Ruby: a crate bridged without `--batch` passes `gate`'s clippy check. The generated `src/lib.rs`
+  imported magnus's `Object` and `method`, which only the batch classes use, so clippy with
+  `-D warnings` failed on `unused imports: Object and method` in generated code the port's author
+  cannot edit. They are now imported only when the crate has a batch class (found porting the
+  `text` gem's `soundex.rb` and `levenshtein.rb`, by @cfreyes7).
 - Ruby: `bridge` no longer stops with "`soundex` is defined twice" on a module that declares
   `module_function :soundex` and then `module_function :soundex_str`. A `module_function` call
   now matches the symbols it names exactly, `?`, `!` and `=` suffixes and operator names
