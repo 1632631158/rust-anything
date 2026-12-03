@@ -103,6 +103,8 @@
   included (`:save!` names `save!`, not `save`; `:+` and `:[]=` stay listed); before,
   `:soundex_str` also matched `soundex` as a substring, so the export was listed twice (found
   porting the `text` gem's `soundex.rb`, by @cfreyes7).
+- `app record --http` says "nothing checks what it shows" for one README `curl` line it cannot read,
+  not "what it show" (#1260 by @jakalijey).
 - Kotlin: a call of `HashMap(...)`, `HashSet(...)`, `hashMapOf(...)` or `hashSetOf(...)` is a hash
   iteration order risk, with no import needed, and only `java.util.HashMap`/`HashSet` and
   `kotlin.collections.HashMap`/`HashSet` imports count. Before, only an import line was read, so
