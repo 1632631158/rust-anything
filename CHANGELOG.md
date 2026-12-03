@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `bridge --as-json` explains its TS/JS scope when used on another language. The CLI and MCP help
+  name that scope as well (#1201, #1226 by @Plastic-time).
 - `app drift` lists a case whose recording was edited, marked skipped or removed under "Recording
   changed" (verdict `recording edited`, `recording skipped` or `recording removed`, and `recording`
   in `--json`), not as "original changed": it says to record again or restore the files, and
