@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `fuzz` ends its list of mismatches with `- ... and N more` when more cases failed than it shows,
+  as `app replay` does. Before, the first 20 read as all of them (#1261 by @jakalijey).
 - Go: a `range` is a hash iteration order risk only over a map literal, a `maps.` call or a name
   declared as a map. Before, any operand with `map` in its text counted, so ranging over a slice
   named `bitmap`, `roadmap` or `mapping` was reported as a high-severity risk (#1255 by @jakalijey).
