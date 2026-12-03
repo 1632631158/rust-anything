@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Picking at random from a collection counts as randomness: Swift `.shuffled()` and
+  `.randomElement()` (the entries never matched, since a name after `.` is skipped), Ruby `.shuffle`
+  and `.sample`, and Java and Kotlin `.shuffled()`, `.random()` and `Collections.shuffle(`. Before,
+  such a function was bridged with one recorded case the port could never match again (#1257 by
+  @jakalijey).
 - The website home page lists Swift: in the language grid (Tested), the hero animation's "also"
   line, the page description and the languages without batches, and the stat says 11 languages
   (#1265 by @jakalijey).
