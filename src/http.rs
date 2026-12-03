@@ -2101,6 +2101,7 @@ pub(crate) fn record(
     }
     let mut settled = Vec::new();
     let mut literal = Vec::new();
+    let mut unrelated = Vec::new();
     let mut leaked = Vec::new();
     for (((name, req), (a, _, fx_a)), (b, _, fx_b)) in planned.iter().zip(one).zip(two) {
         let (Ok(a), Ok(b)) = (a, b) else {
@@ -2131,6 +2132,9 @@ pub(crate) fn record(
             |noise: Option<app::NoiseKind>| noise.is_some_and(|k| k != app::NoiseKind::Order);
         if varied(body_noise) && (wild(&a.body) || wild(&b.body)) {
             literal.push(format!("{name} (body)"));
+        }
+        if varied(body_noise) && !binary && only_wildcards(&body) {
+            unrelated.push(name.clone());
         }
         let wild_header = a.headers.iter().any(|(k, va)| {
             !never_compared(k)
@@ -2184,6 +2188,11 @@ pub(crate) fn record(
         literal.join(", ")
     );
     ensure!(
+        unrelated.is_empty(),
+        "the two runs answered {} with bodies that have nothing in common, so the recording would accept any body there. Another program may have answered on the port in one run (it can take the port after the check and before the server listens): record again. If the answer is random by design, `--normalize name=regex` the part that changes. Nothing was written",
+        unrelated.join(", ")
+    );
+    ensure!(
         leaked.is_empty(),
         "the recording holds the value of an environment variable whose name says it is a secret, in {}: it would be committed with the cases. Record with `env -u NAME` for each variable named, or change the inputs. Nothing was written",
         leaked.join(", ")
@@ -2233,6 +2242,13 @@ pub(crate) fn record(
         }
     }
     Ok(outcome)
+}
+
+/// Whether a body settled from two runs kept nothing of either: every line is a wildcard.
+fn only_wildcards(body: &[u8]) -> bool {
+    String::from_utf8_lossy(body)
+        .split('\n')
+        .all(|line| line == "..." || line.replace("[..]", "").trim().is_empty())
 }
 
 struct Spec {

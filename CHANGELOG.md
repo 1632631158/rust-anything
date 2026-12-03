@@ -72,6 +72,11 @@
   lists and maps (Kotlin and Android use the same driver). An exception message and a map key
   stay text, with a lone surrogate replaced by U+FFFD. A recording made before this change still
   holds the old escapes: record it again (#1291).
+- `app record` on a server refuses a case whose body the two runs share nothing of, and names
+  it. Another program can take the port after the check and before the server listens, so one
+  run talks to it; the two answers then differed everywhere and the case was saved as `[..]`,
+  which accepts any one-line body. A body that is random by design records with
+  `--normalize name=regex` for the part that changes (#1268, reported by @AyhamJo7).
 - Ruby: a crate bridged without `--batch` passes `gate`'s clippy check. The generated `src/lib.rs`
   imported magnus's `Object` and `method`, which only the batch classes use, so clippy with
   `-D warnings` failed on `unused imports: Object and method` in generated code the port's author
