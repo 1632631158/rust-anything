@@ -103,6 +103,9 @@
   included (`:save!` names `save!`, not `save`; `:+` and `:[]=` stay listed); before,
   `:soundex_str` also matched `soundex` as a substring, so the export was listed twice (found
   porting the `text` gem's `soundex.rb`, by @cfreyes7).
+- The website's Shadow page names Kotlin with Java and says what PHP, C#, PowerShell and Swift do
+  instead of a shadow module, and the Analyze page says which languages `profile` runs and the
+  profiler to use for the others. `tests/skill.rs` checks both pages (#1267 by @jakalijey).
 - Every `app` subcommand, `spec`, `map` and the `obligations` commands say `no folder <path>` for a
   folder that does not exist, with no operating system error after it, as `analyze` does. They
   check through `walk::resolve_root`, so a folder that exists but cannot be read is no longer
