@@ -223,6 +223,9 @@
   (#1337 by @jakalijey).
   from one JVM start to the next. `List.of`, `Collectors.toList`, and a `toMap` or `groupingBy`
   given a `TreeMap` or `LinkedHashMap` supplier are not (#1343 by @jakalijey).
+- Swift: `Set<String>`, `Dictionary<String, Int>` and `Swift.Set<Int>`, and a set or dictionary
+  built by a call (`Set(words)`, `Set<String>(...)`, `Dictionary(grouping:by:)`), are a hash
+  iteration order risk, as a bare `Set`, `Dictionary` or `[K: V]` already were (#1344 by @jakalijey).
 - PowerShell: only `[datetime]::Now`, `UtcNow` and `Today`, and `[datetimeoffset]::Now` and
   `UtcNow` (with or without `System.`), count as reading the clock. `[datetime]::IsLeapYear`,
   `DaysInMonth`, `Parse` and the other static members compute from their arguments, so a function
