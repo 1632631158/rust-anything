@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Python: `time.localtime()`, `time.gmtime()`, `time.strftime()`, `time.ctime()`,
+  `time.asctime()` and `datetime.today()` count as reading the clock in `bridge` and `analyze`.
+  `analyze` also counts `datetime.today()` after `from datetime import datetime`, which resolves to
+  `datetime.datetime.today`. Before, a function that called them was bridged as pure (#1403).
 - PHP: `gmdate()`, `idate()`, `getdate()`, `localtime()`, `mktime()`, `gmmktime()`, `strtotime()`
   and `gettimeofday()` count as reading the clock, as `date()` and `time()` do. Before, a function
   that called them was bridged as pure, and `analyze` left them out of "Clock and random numbers"
