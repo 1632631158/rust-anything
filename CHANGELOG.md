@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `gate`'s `accepted diffs` check now prints a single `--accept-known-diffs <N>` command when both rules fail (naming the count that clears both), and updates `fix:`, `gate --help`, and MCP tool documentation to clarify entries vs. accepted cases (#1349 by @m3lonxd).
 - `profile` and `go` on a C repository say they do not run C workloads yet and name Instruments' Time Profiler on macOS alongside `perf record -g` on Linux, matching other unsupported languages (#1398 by @m3lonxd).
 - Python: `time.localtime()`, `time.gmtime()`, `time.strftime()`, `time.ctime()`,
   `time.asctime()` and `datetime.today()` count as reading the clock in `bridge` and `analyze`.
