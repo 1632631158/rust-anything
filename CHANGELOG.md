@@ -267,6 +267,10 @@
 - PowerShell: a parameter typed `[decimal]`, `[uint64]` or `[ulong]` keeps its function in
   PowerShell, with the reasons C# gives for the same types, instead of bridging it as `f64` or
   `i64`. `[uint32]`, `[double]` and `[single]` bridge as before (#1341 by @jakalijey).
+- Python: a port takes each keyword argument under its name in the original. The package maps
+  `maxLen=5` and `N=2` to the binding's `max_len` and `n` before calling the native function,
+  where it raised `TypeError` in `shadow` and `new` mode. Parameters already in snake_case
+  generate the same code (#1379 by @jakalijey).
 - Ruby: a method whose default names a constant (`sep = SEP`, `Core::SEP`, `DEFAULTS[:sep]`)
   stays in Ruby with the reason, as PHP does: the wrapper and the shadow define the method outside
   the original's module, where the constant raised `NameError`. Literal defaults are bridged as
