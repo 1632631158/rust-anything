@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- PHP: `gmdate()`, `idate()`, `getdate()`, `localtime()`, `mktime()`, `gmmktime()`, `strtotime()`
+  and `gettimeofday()` count as reading the clock, as `date()` and `time()` do. Before, a function
+  that called them was bridged as pure, and `analyze` left them out of "Clock and random numbers"
+  (#1407).
 - CONTRIBUTING's "Set up" table has a Kotlin row (`kotlinc` and a JDK 17+), and its C row says
   the C tests also need Python 3.9+, which calls the library through ctypes. A test checks that
   the table has a row for every language (#1352, #1395 by @iyazici00).
