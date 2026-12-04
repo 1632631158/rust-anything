@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PowerShell keeps functions with `[char]`, `[System.Char]`, or character array parameters in
+  PowerShell. Bridging those parameters as strings produced inputs that failed to bind (#1342).
 - Recorded SMTP attachments preserve literal percent escapes in plain pieces of a split filename
   (#1314).
 - C# wrapper headers, generated `README.md`, and `shadow` refusals now name the unit's actual `<namespace>.Rust` namespace(s) and first real class alias instead of `<namespace>.Rust` and `Acme.Text.Rust.Slug` (#1381 by @m3lonxd).
