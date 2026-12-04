@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `gate`'s `coverage` check says `1 of the unit's exports has no recorded case` when a single
+  export has none, instead of `have`; two or more keep `have` (#1302, #1441 by @MannXo).
 - `bridge` on a C function named like a Rust keyword (`mod`, `match`, `where`) writes `r#mod` in
   `port.rs`, in the `port::` calls and for the exported function in `lib.rs`, so the crate builds
   and still exports the symbol `mod`; it used to write `fn mod` and fail to compile.
