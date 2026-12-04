@@ -278,6 +278,8 @@
 - PowerShell: a parameter typed `[decimal]`, `[uint64]` or `[ulong]` keeps its function in
   PowerShell, with the reasons C# gives for the same types, instead of bridging it as `f64` or
   `i64`. `[uint32]`, `[double]` and `[single]` bridge as before (#1341 by @jakalijey).
+- C: `clock_gettime`, `gettimeofday` and `timespec_get` count as clock reads in `analyze` and
+  `bridge`, as `time` and `clock` already did (#1319 by @jakalijey).
 - `analyze` no longer calls a Python, Go, Java or other non-JS unit "JS-shaped" when every export
   stays in its language for another reason: the note gives the reason `bridge` gives for the first
   kept export (`stamp` reads the clock, ...), and "Start here" no longer says such units expose
