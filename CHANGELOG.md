@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `profile` and `go` on a C repository say they do not run C workloads yet and name Instruments' Time Profiler on macOS alongside `perf record -g` on Linux, matching other unsupported languages (#1398 by @m3lonxd).
 - Python: `time.localtime()`, `time.gmtime()`, `time.strftime()`, `time.ctime()`,
   `time.asctime()` and `datetime.today()` count as reading the clock in `bridge` and `analyze`.
   `analyze` also counts `datetime.today()` after `from datetime import datetime`, which resolves to
