@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Recorded SMTP attachments preserve literal percent escapes in plain pieces of a split filename
+  (#1314).
 - C# wrapper headers, generated `README.md`, and `shadow` refusals now name the unit's actual `<namespace>.Rust` namespace(s) and first real class alias instead of `<namespace>.Rust` and `Acme.Text.Rust.Slug` (#1381 by @m3lonxd).
 - `gate`'s `accepted diffs` check now prints a single `--accept-known-diffs <N>` command when both rules fail (naming the count that clears both), and updates `fix:`, `gate --help`, and MCP tool documentation to clarify entries vs. accepted cases (#1349 by @m3lonxd).
 - `profile` and `go` on a C repository say they do not run C workloads yet and name Instruments' Time Profiler on macOS alongside `perf record -g` on Linux, matching other unsupported languages (#1398 by @m3lonxd).
