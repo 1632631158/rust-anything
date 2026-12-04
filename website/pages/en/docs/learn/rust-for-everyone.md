@@ -41,4 +41,4 @@ If you read one of these languages natively, you can help a lot. [REVIEWING.md](
 
 ## Licence
 
-The text, the translations and the figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can share and adapt them, also commercially, as long as you give credit. Details are in [book/LICENSE.md](https://github.com/erkamyaman/rust-anything/blob/main/book/LICENSE.md). The rest of the repository is under MIT or Apache-2.0.
+The text, the translations and the figures are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). You can share and adapt them, also commercially, as long as you give credit. Details are in [book/LICENSE.md](https://github.com/erkamyaman/rust-anything/blob/main/book/LICENSE.md). The rest of the repository is under MIT.

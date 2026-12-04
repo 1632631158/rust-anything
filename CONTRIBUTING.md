@@ -256,9 +256,8 @@ small adjustments, a maintainer may add a commit on top rather than ask for anot
 
 ## License of your contribution
 
-rust-anything is licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at the
-user's option. Unless you explicitly state otherwise, any contribution you intentionally submit for
-inclusion in rust-anything, as defined in the Apache-2.0 license, is dual licensed as above, without
+rust-anything is licensed under [MIT](LICENSE-MIT). Unless you explicitly state otherwise, any
+contribution you intentionally submit for inclusion in rust-anything is licensed under MIT, without
 any additional terms or conditions.
 
 ## Share a real port

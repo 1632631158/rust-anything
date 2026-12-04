@@ -13,4 +13,4 @@ Attribution: "Rust for Everyone by erKam Yaman, Rust Anything (rustanything.ai),
 - The text, the figures and the code examples printed in the chapters: CC BY 4.0.
 - The translations are AI-assisted drafts. If you reuse one, keep its draft note.
 - The Rust Anything logo and crab are brand marks and are not licensed by this file.
-- The code of Rust Anything itself, outside this folder, is under [MIT or Apache-2.0](../README.md#license).
+- The code of Rust Anything itself, outside this folder, is under [MIT](../README.md#license).

@@ -48,4 +48,4 @@ commands, program output or compiler errors; they are checked by a script agains
 
 The text, the translations and the figures are © erKam Yaman, licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The rest of this repository is under its
-own licence, [MIT or Apache-2.0](../README.md#license). Details: [LICENSE.md](LICENSE.md).
+own licence, [MIT](../README.md#license). Details: [LICENSE.md](LICENSE.md).
