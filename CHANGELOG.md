@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `bridge` on a C function named like a Rust keyword (`mod`, `match`, `where`) writes `r#mod` in
+  `port.rs`, in the `port::` calls and for the exported function in `lib.rs`, so the crate builds
+  and still exports the symbol `mod`; it used to write `fn mod` and fail to compile.
 - The MCP `port_unit` prompt takes `"language": "ts"`, the name `analyze --json` reports and every
   tool's `lang` takes, and adds the TypeScript notes; `typescript` still works. Its argument
   description and its error list `ts`. Before, `ts` was refused as an invalid parameter.
@@ -29,6 +32,7 @@
   the original for the slower functions, instead of `bridge --keep`, which refuses an existing
   crate. Its `diff` hints name the crate: `rust-anything diff <crate>` (#1356 by @m3lonxd).
   description and its error list `ts`. Before, `ts` was refused as an invalid parameter (#1329 by
+  and still exports the symbol `mod`; it used to write `fn mod` and fail to compile (#1333 by
   @nmnhut0208).
 - `obligations --evidence` ends with `1 of 3 obligations has no recorded case` for a single
   one. With no obligations at all, it and `app record` say that none were listed and point to
