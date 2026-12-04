@@ -22,7 +22,7 @@
   </picture>
 </p>
 
-**Contents:** [Why](#why) · [Install](#install) · [Try it](#try-it) · [Results](#results) · [How it works](#how-it-works) · [Languages](#languages) · [Commands](#commands) · [Security and privacy](#security-and-privacy) · [Consulting](#consulting) · [Learn Rust](#learn-rust) · [Sponsors](#sponsors) · [License](#license) · [Community](#community)
+**Contents:** [Why](#why) · [Install](#install) · [Try it](#try-it) · [Results](#results) · [How it works](#how-it-works) · [Languages](#languages) · [Commands](#commands) · [Security and privacy](#security-and-privacy) · [Consulting](#consulting) · [Sponsors](#sponsors) · [License](#license) · [Community](#community)
 
 ## Why
 
@@ -176,10 +176,6 @@ rust-anything runs on your machine. The CLI, the MCP server and the skill send n
 ## Consulting
 
 Moving a codebase to Rust? I offer consulting for Rust migrations: [hello@rustanything.ai](mailto:hello@rustanything.ai)
-
-## Learn Rust
-
-New to Rust, or coming from another language? [**Rust for Everyone**](book/) is a free beginner book. Every code example in it was compiled and run, and it is written to be read right here on GitHub. It is in English and 14 other languages. The translations are drafts that native speakers are welcome to fix ([how](book/REVIEWING.md)).
 
 ## Sponsors
 
