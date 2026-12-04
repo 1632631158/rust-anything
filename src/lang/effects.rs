@@ -176,6 +176,10 @@ fn environment(lang: Lang) -> &'static [&'static str] {
             "System.getProperty(",
             "System.getProperties(",
             "InetAddress.getLocalHost(",
+            "Locale.getDefault(",
+            "TimeZone.getDefault(",
+            "ZoneId.systemDefault(",
+            "Charset.defaultCharset(",
         ],
         Lang::Ruby => &[
             "ENV[",
@@ -1728,6 +1732,18 @@ mod tests {
                 "Deck.kt",
                 "fun anySuit(): String = listOf(\"hearts\", \"spades\").random()\n",
                 Risk::ClockAndRandom,
+            ),
+            (
+                Lang::Kotlin,
+                "When.kt",
+                "fun shout(s: String): String = s.uppercase(Locale.getDefault())\n",
+                Risk::SharedState,
+            ),
+            (
+                Lang::Java,
+                "When.java",
+                "class When { static String language() { return Locale.getDefault().getLanguage(); } }",
+                Risk::SharedState,
             ),
             (
                 Lang::Java,
