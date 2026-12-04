@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- C#: `Environment.ProcessId`, `Environment.ProcessorCount`, `Environment.OSVersion`,
+  `Environment.UserDomainName`, `Environment.GetCommandLineArgs` and `AppContext.BaseDirectory`
+  count as reading the environment, as `Environment.CurrentDirectory` does, so `bridge` keeps a
+  method that reads one in C# and `analyze` lists it under "State outside the arguments" (#1449).
 - `docs/STATUS.md` and its Tamil copy no longer list a CLI front door under Python's `package`
   cell: `package` lays out npm packages only for the front door of a Node CLI (run as
   `node node_modules/<package>/<file>`) and refuses any other, such as `python3 tool.py`. The test
