@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The MCP `port_unit` prompt takes `"language": "ts"`, the name `analyze --json` reports and every
+  tool's `lang` takes, and adds the TypeScript notes; `typescript` still works. Its argument
+  description and its error list `ts`. Before, `ts` was refused as an invalid parameter.
 - `bench` mixed verdicts now recommend `rust-anything enable <crate> --only <faster>` for languages that `enable` switches (instead of `bridge --keep`, which refuses an existing crate) and pass the crate folder to `rust-anything diff <crate>` hints (#1356 by @m3lonxd).
 - PowerShell keeps functions with `[char]`, `[System.Char]`, or character array parameters in
   PowerShell. Bridging those parameters as strings produced inputs that failed to bind (#1342).
@@ -25,6 +28,8 @@
   Python units, the ones `enable` can switch on in part, and tell other languages to keep calling
   the original for the slower functions, instead of `bridge --keep`, which refuses an existing
   crate. Its `diff` hints name the crate: `rust-anything diff <crate>` (#1356 by @m3lonxd).
+  description and its error list `ts`. Before, `ts` was refused as an invalid parameter (#1329 by
+  @nmnhut0208).
 - `obligations --evidence` ends with `1 of 3 obligations has no recorded case` for a single
   one. With no obligations at all, it and `app record` say that none were listed and point to
   `rust-anything obligations` for the families it could not enumerate, instead of `0 of 0`, which
