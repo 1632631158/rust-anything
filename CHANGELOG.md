@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- npm: `rust-anything` no longer bundles the binaries of all five platforms (210 MB unpacked). Each
+  platform's binary is its own package (`rust-anything-darwin-arm64`, `-darwin-x64`, `-linux-arm64`,
+  `-linux-x64`, `-win32-x64`), listed as an optional dependency, so `npm install` and `npx` fetch only
+  the one for the machine (about 35 MB unpacked, 9 MB download). The `rust-anything` command is
+  unchanged; when the platform package is missing (installed with `--omit=optional`) it says so.
 - Install with Homebrew (`brew install erkamyaman/tap/rust-anything`), Scoop (the
   `erkamyaman/scoop-bucket` bucket), a `.deb` for x86_64 and arm64 Linux attached to each release,
   or Nix (`nix run github:erkamyaman/rust-anything`). The release workflow builds the `.deb` files
